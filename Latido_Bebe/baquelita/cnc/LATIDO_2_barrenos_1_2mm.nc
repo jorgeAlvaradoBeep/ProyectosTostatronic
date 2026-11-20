@@ -1,0 +1,53 @@
+( LATIDO baquelita v1 - Barrenos broca 1.2 mm )
+( Placa de 30.7 x 65.4 mm. Fresar la cara de cobre; X0 Y0 = esquina inf-izq vista desde el cobre. Z0 = cobre )
+( ANTES DE CORRER: con la broca 1.2 mm puesta, baja en X17 Y52, cobre libre, hasta tocar y fija Z0 )
+( Sale de cada barreno despacio, G1 a Z1 F30, y viaja a Z5 )
+( 8 barrenos a -1.8 mm )
+G21 G90 G17 G94
+G0 Z15.000
+M3 S10000
+G4 P3
+G0 X2.600 Y24.400
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X2.600 Y38.800
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X24.250 Y38.800
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X24.250 Y35.400
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X24.250 Y27.800
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X24.250 Y24.400
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X22.050 Y18.400
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 X27.050 Y18.400
+G0 Z0.500
+G1 Z-1.800 F30
+G1 Z1.000 F30
+G0 Z5.000
+G0 Z15.000
+M5
+G0 X0 Y0
+M2

@@ -1,0 +1,29 @@
+gerber - reporte de validación (2026-11-19 14:02)
+Fuente: C:\Users\jorge\source\repos\Proyectos CNC\Proyecto 7 - 191126\gerber
+Cara: inferior (espejo, vista desde el cobre)
+Tamaño sobre la CNC: 30.70 × 65.40 mm; recorrido de la máquina 100 × 140 mm: cabe
+Preset: V-bit 0.3 mm (ancho efectivo 0.2) — probado (ancho efectivo 0.2 mm, prof 0.1 mm, 2 pasadas cada 0.15 mm, F150/50, 10000 rpm)
+Aislamiento: 44 anillos, 2231 mm de corte (~15 min)
+Barrenos: 46; broca 1.0 mm: 38, broca 1.2 mm: 8; a -1.8 mm
+Contorno: 6 pasadas de 0.3 mm con fresa de 1.0
+
+Hallazgos:
+  - Archivos de EasyEDA.
+  - Cobre superior (Gerber_TopLayer.GTL): 44 pads, 0 trazos, 0 regiones.
+  - Cobre inferior (Gerber_BottomLayer.GBL): 44 pads, 65 trazos, 0 regiones.
+  - Placa de UNA capa: las pistas están en la cara INFERIOR; la superior solo trae los pads de los componentes pasantes. Se fresa la cara inferior, en espejo.
+  - 46 barrenos de Drill_PTH_Through.DRL (Excellon).
+  - Placa sin girar: 30.7 mm en X por 65.4 mm en Y.
+
+AVISOS (revisar antes de fresar):
+  ! 2 barreno(s) caen fuera del cobre de la cara a fresar (¿barreno de montaje sin pad, o capas desalineadas?).
+
+Archivos, en orden de uso (mismo origen X0 Y0; entre uno y otro solo se cambia la herramienta y se vuelve a tocar Z0):
+  LATIDO_1_aislamiento.nc
+  LATIDO_2_barrenos_1_0mm.nc
+  LATIDO_2_barrenos_1_2mm.nc
+  LATIDO_3_contorno.nc
+
+Nota (pcb/terminar_gcode.py): los .nc se renombraron de gerber_* a LATIDO_*, llevan el punto de toque de Z0
+(X17 Y52, cobre libre), los barrenos salen despacio y el contorno agranda primero los 2 M3 de 1.0
+a 3.2 mm. El aviso de los "2 barrenos fuera del cobre" son esos M3 (no llevan pad): es lo esperado.

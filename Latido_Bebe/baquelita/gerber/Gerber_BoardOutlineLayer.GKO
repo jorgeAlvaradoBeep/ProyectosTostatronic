@@ -1,0 +1,14 @@
+G04 Layer: BoardOutlineLayer*
+G04 Latido - baquelita v1 - generado por pcb/diseno.py*
+%FSLAX46Y46*%
+%MOMM*%
+%ADD10C,0.2540*%
+%LPD*%
+G01*
+D10*
+X0Y0D02*
+X30700000Y0D01*
+X30700000Y65400000D01*
+X0Y65400000D01*
+X0Y0D01*
+M02*

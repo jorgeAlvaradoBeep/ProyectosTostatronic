@@ -1,14 +1,19 @@
 """generar_carcasa.py - Carcasa de "Latido" para imprimir en 3D.
 Desarrollado por Tostatronic - Ing. Jorge Alvarado
 
-Torre de 59 x 96 x 41 mm que se para sola. Al frente: la pantalla redonda arriba y la bocina abajo, detras de
+Torre de 59 x 96 x 49 mm que se para sola. Al frente: la pantalla redonda arriba y la bocina abajo, detras de
 una rejilla en forma de corazon; cada una se aprieta por atras con un puente. En la tapa trasera van el holder
-de la 18650 (parado, a la izquierda, dentro de su marco) y, en columna a la derecha, el TP4056 (en rieles), la
-ESP32-C3 Super Mini con sus pines soldados (sobre un pedestal, con una grapa) y el MAX98357A (atornillado).
-Los dos USB-C salen por el costado. Todo el interior es la caja acustica de la bocina.
+de la 18650 (parado, a la izquierda, dentro de su marco) y, a la derecha, la BAQUELITA (Proyectos CNC, Proyecto 7)
+con la ESP32-C3 Super Mini y el MAX98357A enchufados en HEADERS HEMBRA y el TP4056 soldado directo; se atornilla
+con 2 M3 sobre sus postes. Los dos USB-C (carga arriba de la bocina, ESP32 a la altura de la pantalla) salen por el costado derecho.
+Todo el interior es la caja acustica.
 
-Tornillos: M4 x 16 con TUERCA M4 ATRAPADA en la tapa (3), los puentes (2) y la grapa de la C3 (1); M3 en el holder
-y el amplificador. Las tuercas se meten en una pausa de la impresion: las alturas salen en validacion_carcasa.json.
+Version 3 (headers): respecto a la primera, la caja es 8 mm mas profunda (los modulos quedan 11 mm sobre la placa y
+tienen que librar las cabezas de los tornillos de los puentes), cambian las ventanas de los USB y el switch se
+recorre 3 mm. HAY QUE REIMPRIMIR FRENTE Y TAPA; los puentes son los mismos.
+
+Tornillos: M4 x 16 con TUERCA M4 ATRAPADA en la tapa (3) y los puentes (2); M3 x 6 en el holder y la baquelita.
+Las tuercas se meten en una pausa de la impresion del frente: las alturas salen en validacion_carcasa.json.
 
 Coordenadas: X = ancho, Y = alto, Z = fondo (0 = cara del frente, FONDO = espalda), viendo el aparato DE FRENTE.
 Las cotas ix / iy son interiores (desde la esquina inferior izquierda del hueco).
@@ -44,11 +49,6 @@ LCD_PCB_D = 38.0               # (*) tarjeta redonda (hasta este diametro cabe)
 LCD_GRUESO = 5.2               # (*) del vidrio a la espalda de la tarjeta
 LCD_OREJA = (19.0, 26.0)       # (*) pestana de los pines: ancho, y cuanto sube desde el centro
 LCD_PINES = (20.5, 8.5)        # (*) fila de pines: distancia al centro, y cuanto salen hacia atras
-AMP = (18.0, 19.0)             # MAX98357A
-AMP_BARRENOS = (12.6, 2.7)     # (*) sus dos barrenos: separacion, y distancia a la orilla de arriba
-TP4056 = (27.9, 17.2)          # TP4056 tipo C: tarjeta medida en el encapsulado de la bascula (cavidad probada 28.3 x 17.6)
-C3 = (22.5, 18.0)              # ESP32-C3 Super Mini (largo con el USB hacia la pared)
-C3_PINES = 9.2                 # la C3 va CON pines soldados: lo que cuelgan debajo de la tarjeta (2.5 de plastico + 6 de pin)
 SW_CORTE = (19.4, 13.2)        # switch balancin 117S (15 x 21): corte del panel, para pared de 0.8 a 3.0 mm
 SW_FONDO = (13.5, 20.5)        # cuerpo detras del marco, y total hasta la punta de las terminales
 
@@ -66,7 +66,7 @@ PARED = 2.4
 FRENTE = 2.4
 TAPA = 3.0
 IN_W, IN_H = 54.5, 91.0        # hueco interior
-FONDO = 41.0                   # fondo total con la tapa puesta
+FONDO = 49.0                   # fondo total con la tapa puesta
 R_EXT = 4.4                    # radio de las esquinas
 HOLG = 0.25                    # holgura de ajuste
 
@@ -87,24 +87,35 @@ P_BOC = (BOC[1] - 6.0, FRENTE + BOCINA_H + 0.3)     # 6 mm abajo del centro: tod
 PEDESTAL = 2.0                             # el holder va levantado para librar sus terminales
 MARCO = (1.6, 5.0)                         # "casita" del holder: grueso y alto de sus paredes
 HOLDER_XY = (2.2, 2.0)                     # esquina inferior izquierda del holder
-TP_Y, C3_Y, AMP_Y = 12.75, 34.4, 62.8      # columna derecha, de abajo hacia arriba
-AMP_X = 26.0
-AMP_PISO = 3.0                             # postes del amplificador
-CUNA = (1.2, 2.7)                          # rieles del TP4056: grueso, alto
-PISO_CUNA = 1.0                            # costillas donde asienta el TP4056
+
 USB = (12.6, 7.0)                          # ventana del USB-C: ancho (en Y), alto (en Z)
-USB_Z_TP = Z_TAPA - PISO_CUNA - 1.6 - 1.6  # centro del conector del TP4056
-Z_C3 = Z_TAPA - C3_PINES                   # cara de abajo de la tarjeta de la C3
-USB_Z_C3 = Z_C3 - 1.6 - 1.6
-Z_GRAPA = Z_C3 - 1.6 - 3.2 - 0.2           # la grapa de la C3 pasa justo sobre su conector USB
-GRAPA_X = 50.0                             # tornillo de la grapa
-GRAPA_GANCHO = (C3_Y - 2.8, C3_Y - 0.3)    # abajo de la C3: gancho donde entra la punta de la grapa
-GRAPA_POSTE = (C3_Y + C3[1] + 0.3, C3_Y + C3[1] + 10.1)   # arriba: poste con la tuerca
-Z_TUERCA_GRAPA = Z_GRAPA + 6.2
+
+# --- baquelita (Proyectos CNC / Proyecto 7 - 191126). Mismas cotas interiores que su pcb/diseno.py:
+#     si cambias la placa, cambia las dos. El cobre va hacia la tapa y los modulos hacia el frente,
+#     enchufados en headers hembra.
+PCB = (23.3, 11.8, 54.0, 77.2)             # ix0, iy0, ix1, iy1
+PCB_G = 1.6
+PCB_SEP = 4.9                              # de la cara de cobre a la tapa (alto de los postes)
+PCB_Z = Z_TAPA - PCB_SEP - PCB_G           # cara de los componentes; la de cobre queda en PCB_Z + PCB_G
+PCB_M3 = [(30.6, 75.0), (26.3, 14.0)]      # sus 2 tornillos M3 x 6
+PCB_APOYOS = [(41.0, 43.4), (44.4, 27.0), (40.0, 64.5), (51.5, 30.0)]   # columnas donde descansa (lejos de las soldaduras)
+PCB_UNA = (37.0, 42.0)                     # una que detiene la orilla de abajo: de ix a ix
+MODULO_ALTO = 11.0                         # ESP32 y amplificador sobre la placa: header hembra (8.5) + plastico de su tira (2.5)
+TP_ALTO = 2.5                              # el TP4056 va soldado directo sobre 6 pines: solo el plastico de los pines
+DUPONT = 16.5                              # tira macho con su conector Dupont puesto (pantalla y switch)
+PCB_TP = (26.75, 34.6, 52.95, 52.2)        # tarjeta del TP4056 (su conector queda a 0.25 mm de la pared)
+PCB_C3 = (28.52, 54.12, 52.3, 72.12)       # tarjeta de la ESP32-C3 (su conector queda a 0.9 mm de la pared)
+PCB_AMP = (35.53, 14.06, 53.33, 33.46)     # tarjeta del MAX98357A (bornera de la bocina hacia arriba)
+PCB_BORNERA = (24.45, 26.4, 34.45, 34.0)   # bornera de la bateria (boca hacia abajo)
+PCB_J2 = (34.93, 74.03, 52.71, 76.57)      # tira de 7 de la pantalla
+PCB_SW = (30.23, 12.73, 32.77, 20.35)      # tira del switch
+USB_Z = PCB_Z - MODULO_ALTO - 1.6 - 1.6    # centro del USB-C de la ESP32
+USB_Z_TP = PCB_Z - TP_ALTO - 1.6 - 1.6     # centro del USB-C de carga (queda mas cerca de la tapa)
+USB_SALIDA = 1.3                           # lo que sobresale el conector USB-C de su tarjeta
 R_POSTE = 5.5                              # postes de la tapa (llevan tuerca)
 Z_TUERCA_TAPA = FONDO - 1.6 - M4_LARGO + 3.6   # la punta del tornillo pasa 3.6 mm de la tuerca
 POSTES = [(R_POSTE + 0.2, IN_H - R_POSTE - 0.2), (IN_W - R_POSTE - 0.2, IN_H - R_POSTE - 0.2), (IN_W - R_POSTE - 0.2, R_POSTE + 0.2)]
-SW = (32.0, 23.0)                              # switch en la pared de arriba: centro (ix, z)
+SW = (29.0, 23.0)                              # switch en la pared de arriba: centro (ix, z)
 
 
 # ============================================================
@@ -173,10 +184,10 @@ def frente():
     for py, z in (P_LCD, P_BOC):
         s -= cil(PUENTE_X, py, M4_PASO / 2, 2.0, z + 1) + hexa(PUENTE_X, py, Z_TUERCA_PUENTE, Z_TUERCA_PUENTE + TUERCA[1])
         s -= caja(-1.4, 0.2, py - PUENTE[0] / 2 - 0.3, py + PUENTE[0] / 2 + 0.3, z - 0.2, z + PUENTE[1] + 0.5)
-    # ventanas de los USB-C (pared derecha, abiertas hacia la tapa)
-    for y0, ancho, zc in ((TP_Y, TP4056[1], USB_Z_TP), (C3_Y, C3[1], USB_Z_C3)):
-        yc = y0 + ancho / 2
-        s -= caja(IN_W - 0.5, IN_W + PARED + 1, yc - USB[0] / 2, yc + USB[0] / 2, zc - USB[1] / 2, FONDO)
+    # ventanas de los USB-C (pared derecha): una para la carga (TP4056) y otra para la ESP32
+    for r, zc in ((PCB_TP, USB_Z_TP), (PCB_C3, USB_Z)):
+        yc = (r[1] + r[3]) / 2
+        s -= caja(IN_W - 0.1, IN_W + PARED + 1, yc - USB[0] / 2, yc + USB[0] / 2, zc - USB[1] / 2, zc + USB[1] / 2)
     # switch balancin 117S (pared de arriba): entra a presion por fuera, lo largo a lo ancho del aparato
     s -= caja(SW[0] - SW_CORTE[0] / 2, SW[0] + SW_CORTE[0] / 2, IN_H - 0.5, IN_H + PARED + 1, SW[1] - SW_CORTE[1] / 2, SW[1] + SW_CORTE[1] / 2)
     return s
@@ -202,8 +213,7 @@ def tapa():
         c -= caja(px - R_POSTE - 0.5, px + R_POSTE + 0.5, py - R_POSTE - 0.5, py + R_POSTE + 0.5, 0, FONDO)
         c -= caja(0 if px < IN_W / 2 else px, px if px < IN_W / 2 else IN_W, py - R_POSTE - 0.5, py + R_POSTE + 0.5, 0, FONDO)
         c -= caja(px - R_POSTE - 0.5, px + R_POSTE + 0.5, 0 if py < IN_H / 2 else py, py if py < IN_H / 2 else IN_H, 0, FONDO)
-    c -= caja(IN_W - 3, IN_W, TP_Y - 2, TP_Y + TP4056[1] + 2, 0, FONDO)          # frente a los USB no hay ceja
-    c -= caja(IN_W - 3, IN_W, C3_Y - 2, C3_Y + C3[1] + 2, 0, FONDO)
+    c -= caja(IN_W - 3, IN_W, PCB[1] - 1, PCB[3] + 1, 0, FONDO)                  # junto a la baquelita no hay ceja: ahi caen sus soldaduras
     t += c
 
     # --- holder: pedestal + "casita" que lo abraza, con dos canales para sus terminales y los cables
@@ -218,40 +228,19 @@ def tapa():
     for y in (hy + HOLDER[1] / 2, hy + HOLDER[1] / 2 - HOLDER_BARRENO / 2, hy + HOLDER[1] / 2 + HOLDER_BARRENO / 2):
         t -= cil(hx + HOLDER[0] / 2, y, M3_PILOTO / 2, zp - 1, FONDO - 0.8)
 
-    # --- TP4056: entra deslizando desde la orilla (antes de cerrar), bajo dos rieles; atras tiene tope
-    x0, y0, (L, A) = IN_W - TP4056[0], TP_Y, TP4056
-    g, h = CUNA
-    zs = Z_TAPA - PISO_CUNA                     # donde asienta la tarjeta
-    t += caja(x0 + 2, x0 + 4, y0, y0 + A, zs, Z) + caja(x0 + L - 6, x0 + L - 4, y0, y0 + A, zs, Z)
-    t += caja(x0 - HOLG - g, x0 - HOLG, y0 - HOLG - g, y0 + A + HOLG + g, zs - 1.6, Z)          # tope: a ras de la tarjeta, los cables pasan por encima
-    for s in (-1, 1):
-        ya = y0 - HOLG - g if s < 0 else y0 + A + HOLG
-        t += caja(x0 - HOLG - g, x0 + L - 4, ya, ya + g, zs - h, Z)
-        yl = y0 - HOLG - 0.2 if s < 0 else y0 + A + HOLG - 0.9                                # riel: 0.65 mm sobre la orilla, solo al centro
-        t += caja(x0 + 8, x0 + L - 8, yl, yl + 1.1, zs - h, zs - 1.6 - 0.3)
-
-    # --- ESP32-C3 con pines soldados: pedestal entre las dos filas de pines, tope atras y postes de la grapa
-    x0, y0, (L, A) = IN_W - C3[0], C3_Y, C3
-    yc = y0 + A / 2
-    t += caja(x0 - HOLG - 1.6, x0 + L - 3, yc - 6.0, yc + 6.0, Z_C3, Z)
-    t += caja(x0 - HOLG - 1.6, x0 - HOLG, yc - 6.0, yc + 6.0, Z_C3 - 2.6, Z_C3 + 0.1)
-    # gancho (abajo) y poste con tuerca atrapada (arriba) para la grapa
-    t += caja(45.8, IN_W - HOLG, GRAPA_GANCHO[0], GRAPA_GANCHO[1], Z_GRAPA - 5.3, Z) - \
-        caja(47.0, IN_W - HOLG - 1.2, GRAPA_GANCHO[0] - 1, GRAPA_GANCHO[1] + 1, Z_GRAPA - 3.3, Z_GRAPA + 0.3)
-    t += caja(GRAPA_X - 5.0, IN_W - HOLG, GRAPA_POSTE[0], GRAPA_POSTE[1], Z_GRAPA, Z)
-    gy = sum(GRAPA_POSTE) / 2
-    t -= cil(GRAPA_X, gy, M4_PASO / 2, Z_GRAPA - 1, Z_GRAPA + M4_LARGO - 2.6) + hexa(GRAPA_X, gy, Z_TUERCA_GRAPA, Z_TUERCA_GRAPA + TUERCA[1])
-    # relleno de la ventana del USB de la C3 (la ventana del frente llega hasta la tapa)
-    t += caja(IN_W + HOLG, IN_W + PARED, yc - USB[0] / 2 + HOLG, yc + USB[0] / 2 - HOLG, USB_Z_C3 + USB[1] / 2 + 0.3, Z)
-
-    # --- amplificador: dos postes M3 en sus barrenos y una costilla del lado de los pines
-    ax, ay = AMP_X, AMP_Y
-    za = Z_TAPA - AMP_PISO
-    for bx in (ax + AMP[0] / 2 - AMP_BARRENOS[0] / 2, ax + AMP[0] / 2 + AMP_BARRENOS[0] / 2):
-        t += cil(bx, ay + AMP[1] - AMP_BARRENOS[1], 2.8, za, Z)
-        t -= cil(bx, ay + AMP[1] - AMP_BARRENOS[1], M3_PILOTO / 2, za - 1, FONDO - 0.8)
-    t += caja(ax, ax + AMP[0], ay + 3.4, ay + 5.0, za, Z)
-    t += caja(ax - HOLG - 1.2, ax - HOLG, ay, ay + 8, za - 1.6, Z) + caja(ax + AMP[0] + HOLG, ax + AMP[0] + HOLG + 1.2, ay, ay + 8, za - 1.6, Z)
+    # --- baquelita: la pared derecha de la casita del holder se baja para que la placa pase por encima
+    zb = PCB_Z + PCB_G                          # cara de cobre: aqui asienta la placa
+    t -= caja(hx + HOLDER[0] + 0.1, hx + HOLDER[0] + 0.1 + g + 0.6, PCB[1] - 1, PCB[3] + 0.6, zp - h - 1, zb + 0.4)
+    # postes de sus 2 tornillos M3 y columnas de apoyo
+    for px, py in PCB_M3:
+        t += cil(px, py, 3.0, zb, Z)
+    for px, py in PCB_APOYOS:
+        t += cil(px, py, 2.0, zb, Z)
+    # una en la orilla de abajo: la placa entra primero aqui y luego se atornilla
+    ux0, ux1 = PCB_UNA
+    t += caja(ux0, ux1, PCB[1] - 1.7, PCB[1] - 0.25, PCB_Z - 1.4, Z) + caja(ux0, ux1, PCB[1] - 0.3, PCB[1] + 0.9, PCB_Z - 1.4, PCB_Z - 0.25)
+    for px, py in PCB_M3:
+        t -= cil(px, py, M3_PILOTO / 2, zb - 1, FONDO - 0.8)
 
     # --- tornillos M4 de la tapa (cabeza embutida 1.6 mm)
     for px, py in POSTES:
@@ -260,37 +249,52 @@ def tapa():
     return t
 
 
-def grapa():
-    """barra que cruza sobre el conector USB de la C3: la punta entra en el gancho y del otro lado lleva un M4 x 16"""
-    gp = caja(47.3, IN_W - HOLG - 1.5, GRAPA_GANCHO[0] + 0.3, GRAPA_POSTE[1] - 0.2, Z_GRAPA - 3.0, Z_GRAPA) + \
-        caja(GRAPA_X - 4.5, IN_W - 0.5, GRAPA_POSTE[0] + 0.2, GRAPA_POSTE[1] - 0.2, Z_GRAPA - 3.0, Z_GRAPA)
-    return gp - cil(GRAPA_X, sum(GRAPA_POSTE) / 2, M4_PASO / 2, Z_GRAPA - 4, Z_GRAPA + 1)
-
-
 # ============================================================
 #  COMPONENTES (bultos para revisar que nada choque)
 # ============================================================
 def componentes():
     hx, hy = HOLDER_XY
-    zs, za = Z_TAPA - PISO_CUNA, Z_TAPA - AMP_PISO
-    tx, cx = IN_W - TP4056[0], IN_W - C3[0]
+    zm = PCB_Z - MODULO_ALTO                   # cara de abajo de las tarjetas de la ESP32 y el amplificador
+    zt = PCB_Z - TP_ALTO                       # cara de abajo de la tarjeta del TP4056
+
+    def tarjeta(r, z=zm):
+        return caja(r[0], r[2], r[1], r[3], z - 1.6, z)
+
+    def usb(x1, yc, z=zm):                     # conector USB-C: 7.4 de largo, 9 de ancho, 3.2 de alto
+        return caja(x1 - 7.4, x1, yc - 4.5, yc + 4.5, z - 1.6 - 3.2, z - 1.6)
 
     def cabeza(ix, iy, z):
         return cil(ix, iy, M4_CABEZA[0] / 2, z, z + M4_CABEZA[1])
+
+    def junta(lista):
+        r = M()
+        for m in lista:
+            r += m
+        return r
+    ax = (PCB_AMP[0] + PCB_AMP[2]) / 2
     return {
         'holder': caja(hx, hx + HOLDER[0], hy, hy + HOLDER[1], Z_TAPA - PEDESTAL - HOLDER[2], Z_TAPA - PEDESTAL),
         'bocina': cil(*BOC, BOCINA_D / 2, FRENTE, FRENTE + BOCINA_H),
         'pantalla': cil(*LCD, LCD_CUERPO_D / 2, FRENTE, FRENTE + LCD_GRUESO - 1.6) + cil(*LCD, LCD_PCB_D / 2, FRENTE + LCD_GRUESO - 1.6, FRENTE + LCD_GRUESO)
                     + caja(LCD[0] - LCD_OREJA[0] / 2, LCD[0] + LCD_OREJA[0] / 2, LCD[1], LCD[1] + LCD_OREJA[1], FRENTE + LCD_GRUESO - 1.6, FRENTE + LCD_GRUESO)
                     + caja(LCD[0] - 10.2, LCD[0] + 10.2, LCD[1] + LCD_PINES[0] - 1.3, LCD[1] + LCD_PINES[0] + 1.3, FRENTE + LCD_GRUESO, FRENTE + LCD_GRUESO + LCD_PINES[1]),
-        'tp4056': caja(tx, IN_W, TP_Y, TP_Y + TP4056[1], zs - 1.6, zs) + caja(tx, IN_W, TP_Y + 1.0, TP_Y + TP4056[1] - 1.0, zs - 1.6 - 3.3, zs - 1.6),
-        'c3': caja(cx, IN_W, C3_Y, C3_Y + C3[1], Z_C3 - 1.6 - 3.2, Z_C3)
-              + caja(cx + 1, cx + 21.4, C3_Y, C3_Y + 2.6, Z_C3, Z_TAPA - 0.1) + caja(cx + 1, cx + 21.4, C3_Y + C3[1] - 2.6, C3_Y + C3[1], Z_C3, Z_TAPA - 0.1),
-        'amp': caja(AMP_X, AMP_X + AMP[0], AMP_Y, AMP_Y + AMP[1], za - 1.6 - 3.0, za),
+        'baquelita': caja(PCB[0], PCB[2], PCB[1], PCB[3], PCB_Z, PCB_Z + PCB_G),
+        # lo que sobresalen las soldaduras por la cara de cobre (se dejan libres los postes y las columnas)
+        'soldaduras': caja(PCB[0] + 1.5, PCB[2] - 1.0, PCB[1] + 1.5, PCB[3] - 1.0, PCB_Z + PCB_G, PCB_Z + PCB_G + 1.8)
+                      - junta(cil(px, py, 3.2, 0, FONDO) for px, py in PCB_M3 + PCB_APOYOS),
+        'tp4056': tarjeta(PCB_TP, zt) + usb(PCB_TP[2] + USB_SALIDA, (PCB_TP[1] + PCB_TP[3]) / 2, zt),
+        'c3': tarjeta(PCB_C3) + usb(PCB_C3[2] + USB_SALIDA, (PCB_C3[1] + PCB_C3[3]) / 2),
+        # headers hembra + tiras de pines de la ESP32 y el amplificador, pines del TP4056, y los Dupont de la pantalla y del switch
+        'headers': caja(PCB_C3[0] + 1.3, PCB_C3[0] + 21.7, PCB_C3[1], PCB_C3[1] + 2.7, zm, PCB_Z) + caja(PCB_C3[0] + 1.3, PCB_C3[0] + 21.7, PCB_C3[3] - 2.7, PCB_C3[3], zm, PCB_Z)
+                   + caja(PCB_AMP[0], PCB_AMP[2], PCB_AMP[1] + 1.2, PCB_AMP[1] + 3.9, zm, PCB_Z)
+                   + caja(PCB_TP[0] + 1.6, PCB_TP[0] + 4.2, PCB_TP[1], PCB_TP[3], zt, PCB_Z) + caja(PCB_TP[2] - 2.9, PCB_TP[2] - 0.3, PCB_TP[1], PCB_TP[3], zt, PCB_Z),
+        'dupont': caja(PCB_J2[0], PCB_J2[2], PCB_J2[1], PCB_J2[3], PCB_Z - DUPONT, PCB_Z) + caja(PCB_SW[0], PCB_SW[2], PCB_SW[1], PCB_SW[3], PCB_Z - DUPONT, PCB_Z),
+        'amp': tarjeta(PCB_AMP) + caja(ax - 3.6, ax + 3.6, PCB_AMP[3] - 7.2, PCB_AMP[3], zm - 1.6 - 8.5, zm - 1.6),
+        'bornera_bat': caja(PCB_BORNERA[0], PCB_BORNERA[2], PCB_BORNERA[1], PCB_BORNERA[3], PCB_Z - 10.0, PCB_Z),
+        'tornillos_baquelita': junta(cil(px, py, 2.8, PCB_Z - 2.2, PCB_Z) for px, py in PCB_M3),
         'switch': caja(SW[0] - SW_CORTE[0] / 2, SW[0] + SW_CORTE[0] / 2, IN_H + PARED - SW_FONDO[0], IN_H + PARED, SW[1] - SW_CORTE[1] / 2, SW[1] + SW_CORTE[1] / 2)
                   + caja(SW[0] - 6, SW[0] + 6, IN_H + PARED - SW_FONDO[1] + 2, IN_H + PARED - SW_FONDO[0], SW[1] - 3, SW[1] + 3),
         'tornillos_puentes': cabeza(PUENTE_X, P_LCD[0], P_LCD[1] + PUENTE[2]) + cabeza(PUENTE_X, P_BOC[0], P_BOC[1] + PUENTE[2]),
-        'tornillo_grapa': cabeza(GRAPA_X, sum(GRAPA_POSTE) / 2, Z_GRAPA - 3.0 - M4_CABEZA[1]),
     }
 
 
@@ -313,8 +317,8 @@ def vistas(comp):
         ax[0].add_patch(Circle((P + BOC[0] + x, P + BOC[1] + y), 1.2, fc='#d33', ec='none'))
     ax[0].add_patch(Circle((P + BOC[0], P + BOC[1]), BOCINA_D / 2, fill=False, ls=':', ec='gray'))
     ax[0].text(W / 2, H + 0.6, 'switch 117S arriba', ha='center', fontsize=8)
-    ax[0].text(W + 0.5, P + C3_Y + 9, 'USB C3', rotation=90, va='center', fontsize=8)
-    ax[0].text(W + 0.5, P + TP_Y + 9, 'USB carga', rotation=90, va='center', fontsize=8)
+    ax[0].text(W + 0.5, P + (PCB_TP[1] + PCB_TP[3]) / 2, 'USB carga', rotation=90, va='center', fontsize=8)
+    ax[0].text(W + 0.5, P + (PCB_C3[1] + PCB_C3[3]) / 2, 'USB ESP32', rotation=90, va='center', fontsize=8)
 
     def esp(x):          # visto desde atras, X se voltea
         return W - x
@@ -337,15 +341,19 @@ def vistas(comp):
     a.add_patch(Rectangle((P, P), IN_W, IN_H, fill=False, ec='gray'))
     hx, hy = HOLDER_XY
     a.add_patch(Rectangle((P + hx - 1.7, P + hy - 1.7), HOLDER[0] + 3.4, HOLDER[1] + 3.4, fc='#b97', ec='k'))
-    for n, (x, y, w, h, c) in {'holder\n18650': (hx, hy, HOLDER[0], HOLDER[1], '#fd8'), 'TP4056\n(rieles)': (IN_W - TP4056[0], TP_Y, *TP4056, '#8bf'),
-                              'ESP32-C3\n(pedestal)': (IN_W - C3[0], C3_Y, *C3, '#8d8'), 'MAX\n98357A': (AMP_X, AMP_Y, *AMP, '#c9f')}.items():
-        a.add_patch(Rectangle((P + x, P + y), w, h, fc=c, ec='k')); a.text(P + x + w / 2, P + y + h / 2, n, ha='center', va='center', fontsize=8)
-    a.add_patch(Rectangle((P + 47.3, P + GRAPA_GANCHO[0]), 5.5, GRAPA_POSTE[1] - GRAPA_GANCHO[0], fc='#fc6', ec='k', alpha=.7))
-    a.add_patch(Circle((P + GRAPA_X, P + sum(GRAPA_POSTE) / 2), 2.2, fc='w', ec='k'))
+    a.add_patch(Rectangle((P + hx, P + hy), HOLDER[0], HOLDER[1], fc='#fd8', ec='k'))
+    a.text(P + hx + HOLDER[0] / 2, P + hy + HOLDER[1] / 2, 'holder\n18650', ha='center', va='center', fontsize=8)
+    a.add_patch(Rectangle((P + PCB[0], P + PCB[1]), PCB[2] - PCB[0], PCB[3] - PCB[1], fc='#e9dcb5', ec='k'))
+    for n, r, c in (('ESP32-C3', PCB_C3, '#8d8'), ('TP4056', PCB_TP, '#8bf'), ('MAX\n98357A', PCB_AMP, '#c9f'), ('BAT', PCB_BORNERA, '#6c6')):
+        a.add_patch(Rectangle((P + r[0], P + r[1]), r[2] - r[0], r[3] - r[1], fc=c, ec='k', alpha=.85))
+        a.text(P + (r[0] + r[2]) / 2, P + (r[1] + r[3]) / 2, n, ha='center', va='center', fontsize=8)
+    for px, py in PCB_M3:
+        a.add_patch(Circle((P + px, P + py), 2.8, fc='w', ec='k'))
+    a.text(P + PCB[0] + 1, P + PCB[3] + 0.6, 'baquelita (2 M3)', fontsize=7)
     for px, py in POSTES:
         a.add_patch(Circle((P + px, P + py), M4_PASO / 2, fc='w', ec='k'))
-    a.text(W + 0.5, P + C3_Y + 9, 'USB ->', rotation=90, va='center', fontsize=8)
-    a.text(W + 0.5, P + TP_Y + 9, 'USB ->', rotation=90, va='center', fontsize=8)
+    a.text(W + 0.5, P + (PCB_TP[1] + PCB_TP[3]) / 2, 'USB carga ->', rotation=90, va='center', fontsize=8)
+    a.text(W + 0.5, P + (PCB_C3[1] + PCB_C3[3]) / 2, 'USB ESP32 ->', rotation=90, va='center', fontsize=8)
     fig.suptitle(f'Latido - carcasa {W:.1f} x {H:.1f} x {FONDO:.1f} mm', fontsize=14)
     fig.tight_layout(); fig.savefig(O / 'Vista_Carcasa.png', dpi=110); plt.close(fig)
 
@@ -354,7 +362,7 @@ def vistas(comp):
     a.set_title('Corte lateral: frente a la izquierda, tapa a la derecha')
     a.add_patch(Rectangle((0, 0), FONDO, H, fill=False, lw=1.6)); a.add_patch(Rectangle((Z_TAPA, 0), TAPA, H, fc='#bbb'))
     a.add_patch(Rectangle((0, 0), FRENTE, H, fc='#bbb'))
-    for n, c in (('holder', '#fd8'), ('bocina', '#ccc'), ('pantalla', '#9cf'), ('c3', '#8d8'), ('tp4056', '#8bf'), ('amp', '#c9f'), ('switch', '#6c6')):
+    for n, c in (('holder', '#fd8'), ('bocina', '#ccc'), ('pantalla', '#9cf'), ('baquelita', '#e9dcb5'), ('c3', '#8d8'), ('tp4056', '#8bf'), ('amp', '#c9f'), ('bornera_bat', '#6c6'), ('switch', '#6c6')):
         b = malla(comp[n]).bounds
         a.add_patch(Rectangle((b[0][2], b[0][1]), b[1][2] - b[0][2], b[1][1] - b[0][1], fc=c, ec='k', alpha=.75))
         a.text((b[0][2] + b[1][2]) / 2, (b[0][1] + b[1][1]) / 2, n, ha='center', va='center', fontsize=8)
@@ -365,7 +373,7 @@ def vistas(comp):
 # ============================================================
 if __name__ == '__main__':
     # el STL del puente es uno solo (se imprimen 2): el de la pantalla y el de la bocina son iguales
-    piezas = {'Latido_Frente': frente(), 'Latido_Tapa': tapa(), 'Latido_Puente': puente(*P_LCD), 'Latido_Grapa_C3': grapa()}
+    piezas = {'Latido_Frente': frente(), 'Latido_Tapa': tapa(), 'Latido_Puente': puente(*P_LCD)}
     ensamble = dict(piezas, puente_bocina=puente(*P_BOC))
     comp = componentes()
     rep = {'exterior_mm': [round(W, 1), round(H, 1), FONDO], 'piezas': {}, 'choques_mm3': {}}
@@ -374,7 +382,7 @@ if __name__ == '__main__':
         rep['piezas'][n] = {'cerrada': bool(t.is_watertight), 'cuerpos': int(t.body_count), 'volumen_cm3': round(t.volume / 1000, 1),
                             'medidas_mm': [round(float(v), 1) for v in t.extents]}
         imp = t.copy()
-        if n in ('Latido_Tapa', 'Latido_Grapa_C3'):   # se imprimen con la cara de afuera / de arriba en la cama
+        if n == 'Latido_Tapa':                        # se imprime con la cara de afuera en la cama
             imp.apply_transform(trimesh.transformations.rotation_matrix(np.pi, [1, 0, 0]))
         imp.apply_translation(-imp.bounds[0])
         imp.export(O / f'{n}.stl')
@@ -389,12 +397,16 @@ if __name__ == '__main__':
         - sum(m.volume() for n, m in ensamble.items() if n != 'Latido_Frente') + W * H * TAPA
     rep['aire_para_la_bocina_cm3'] = round(hueco / 1000)
     rep['rejilla_barrenos'] = len(corazon())
+    rep['usb'] = {'esp32_centro_z_mm': round(USB_Z, 2), 'carga_centro_z_mm': round(USB_Z_TP, 2), 'ventana_mm': list(USB),
+                  'eje_carga_iy_mm': (PCB_TP[1] + PCB_TP[3]) / 2, 'eje_esp32_iy_mm': round((PCB_C3[1] + PCB_C3[3]) / 2, 2),
+                  'baquelita_cara_componentes_z_mm': round(PCB_Z, 2), 'esp32_y_amplificador_sobre_la_placa_mm': MODULO_ALTO,
+                  'tp4056_sobre_la_placa_mm': TP_ALTO}
     def pausa(z):                # la pausa va ANTES de la primera capa que tapa el hexagono
         return {'altura_mm': round(z, 2), 'pausa_antes_de_la_capa': int(round(z / CAPA)) + 1}
     rep['pausas_para_tuercas_M4'] = {
         'Latido_Frente': [dict(pausa(Z_TUERCA_PUENTE + TUERCA[1]), tuercas=2, donde='postes de los puentes'),
                           dict(pausa(Z_TUERCA_TAPA + TUERCA[1]), tuercas=3, donde='postes de la tapa')],
-        'Latido_Tapa': [dict(pausa(FONDO - Z_TUERCA_GRAPA), tuercas=1, donde='poste de la grapa de la C3')],
+        'Latido_Tapa': [],
         'nota': f'capas de {CAPA} mm, primera capa incluida; con otro perfil guiate por la altura'}
     (O / 'validacion_carcasa.json').write_text(json.dumps(rep, indent=1, ensure_ascii=False), encoding='utf-8')
     vistas(comp)

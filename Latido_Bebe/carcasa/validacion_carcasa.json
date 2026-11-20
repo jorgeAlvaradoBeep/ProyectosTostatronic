@@ -2,27 +2,27 @@
  "exterior_mm": [
   59.3,
   95.8,
-  41.0
+  49.0
  ],
  "piezas": {
   "Latido_Frente": {
    "cerrada": true,
    "cuerpos": 1,
-   "volumen_cm3": 47.1,
+   "volumen_cm3": 55.8,
    "medidas_mm": [
     59.3,
     95.8,
-    38.0
+    46.0
    ]
   },
   "Latido_Tapa": {
    "cerrada": true,
    "cuerpos": 1,
-   "volumen_cm3": 26.1,
+   "volumen_cm3": 21.7,
    "medidas_mm": [
     59.3,
     95.8,
-    22.5
+    10.9
    ]
   },
   "Latido_Puente": {
@@ -34,21 +34,24 @@
     8.0,
     10.2
    ]
-  },
-  "Latido_Grapa_C3": {
-   "cerrada": true,
-   "cuerpos": 1,
-   "volumen_cm3": 0.5,
-   "medidas_mm": [
-    8.5,
-    30.4,
-    3.0
-   ]
   }
  },
  "choques_mm3": {},
- "aire_para_la_bocina_cm3": 106,
+ "aire_para_la_bocina_cm3": 144,
  "rejilla_barrenos": 71,
+ "usb": {
+  "esp32_centro_z_mm": 25.3,
+  "carga_centro_z_mm": 33.8,
+  "ventana_mm": [
+   12.6,
+   7.0
+  ],
+  "eje_carga_iy_mm": 43.400000000000006,
+  "eje_esp32_iy_mm": 63.12,
+  "baquelita_cara_componentes_z_mm": 39.5,
+  "esp32_y_amplificador_sobre_la_placa_mm": 11.0,
+  "tp4056_sobre_la_placa_mm": 2.5
+ },
  "pausas_para_tuercas_M4": {
   "Latido_Frente": [
    {
@@ -58,20 +61,13 @@
     "donde": "postes de los puentes"
    },
    {
-    "altura_mm": 30.6,
-    "pausa_antes_de_la_capa": 154,
+    "altura_mm": 38.6,
+    "pausa_antes_de_la_capa": 194,
     "tuercas": 3,
     "donde": "postes de la tapa"
    }
   ],
-  "Latido_Tapa": [
-   {
-    "altura_mm": 11.0,
-    "pausa_antes_de_la_capa": 56,
-    "tuercas": 1,
-    "donde": "poste de la grapa de la C3"
-   }
-  ],
+  "Latido_Tapa": [],
   "nota": "capas de 0.2 mm, primera capa incluida; con otro perfil guiate por la altura"
  }
 }
