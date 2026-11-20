@@ -92,20 +92,27 @@
   // dos cableando fijo   BL -> 3V3   y   RST de la pantalla -> 3V3
   // (esta placa no expone EN/RST; el reinicio de la pantalla se hace por
   // comando). Si algun dia falta un pin mas: CS de la pantalla a GND.
+  //
+  // Asignacion de la PCB v2 (una cara, sin puentes): cada GPIO va al pin
+  // del conector que le queda enfrente, asi ninguna pista se cruza.
+  //   Pantalla (J5: GND VCC SCL SDA RES DC CS) <- 20 19 18 14, lado derecho
+  //   HX711 (DT, SCK) <- 1, 0          Teclado (J4: OK MEN ARR ABJ GND)
+  //   OK=2  MENU=3  ARRIBA=6  ABAJO=7  <- lado izquierdo
+  // La v1 (cableada a mano) usaba otros pines: no mezclar firmware y placa.
   #define NOMBRE_PLACA    "ESP32-C6 Mini"
   #define ID_PLACA        "c6-mini"
-  #define PIN_TFT_SCK     18
+  #define PIN_TFT_SCK     20
   #define PIN_TFT_MOSI    19
-  #define PIN_TFT_CS      20
-  #define PIN_TFT_DC      14
+  #define PIN_TFT_CS      14
+  #define PIN_TFT_DC      18
   #define PIN_TFT_RST     SIN_PIN   // -> 3V3
   #define PIN_TFT_BL      SIN_PIN   // -> 3V3
-  #define PIN_HX_DOUT      6
-  #define PIN_HX_SCK       7
-  #define PIN_TECLA_1      2   // orden verificado en placa real: el conector
-  #define PIN_TECLA_2      1   // del teclado no sigue el orden de las teclas
-  #define PIN_TECLA_3      0
-  #define PIN_TECLA_4      3
+  #define PIN_HX_DOUT      1
+  #define PIN_HX_SCK       0
+  #define PIN_TECLA_1      3   // MENU
+  #define PIN_TECLA_2      6   // ARRIBA
+  #define PIN_TECLA_3      7   // ABAJO
+  #define PIN_TECLA_4      2   // OK
 
 #elif PLACA == PLACA_C5_DEVKIT
   #define NOMBRE_PLACA    "ESP32-C5 DevKit"

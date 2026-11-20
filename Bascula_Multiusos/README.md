@@ -45,25 +45,28 @@ pierde (la NVS queda en el mismo lugar).
 
 | Señal | C6 DevKitC-1 | C6 Super Mini | C5 DevKitC-1 | C5 Mini (NiceMCU) |
 |---|---:|---:|---:|---:|
-| GC9A01 SCK (SCL) | 18 | 18 | 6 | 6 |
+| GC9A01 SCK (SCL) | 18 | 20 | 6 | 6 |
 | GC9A01 MOSI (SDA) | 19 | 19 | 7 | 7 |
-| GC9A01 CS | 20 | 20 | 10 | 10 |
-| GC9A01 DC | 21 | 14 | 8 | 8 |
+| GC9A01 CS | 20 | 14 | 10 | 10 |
+| GC9A01 DC | 21 | 18 | 8 | 8 |
 | GC9A01 RST | 22 | → 3V3 | 9 | 9 |
 | GC9A01 BL | 23 | → 3V3 | 25 | 15 |
-| HX711 DOUT (DT) | 6 | 6 | 4 | 4 |
-| HX711 SCK | 7 | 7 | 5 | 5 |
-| Tecla 1 · MENÚ | 0 | 2 | 23 | 0 |
-| Tecla 2 · ▲ | 1 | 1 | 24 | 1 |
-| Tecla 3 · ▼ | 2 | 0 | 2 | 2 |
-| Tecla 4 · OK | 3 | 3 | 3 | 3 |
+| HX711 DOUT (DT) | 6 | 1 | 4 | 4 |
+| HX711 SCK | 7 | 0 | 5 | 5 |
+| Tecla 1 · MENÚ | 0 | 3 | 23 | 0 |
+| Tecla 2 · ▲ | 1 | 6 | 24 | 1 |
+| Tecla 3 · ▼ | 2 | 7 | 2 | 2 |
+| Tecla 4 · OK | 3 | 2 | 3 | 3 |
 
 - Pantalla y HX711 se alimentan a **3.3 V**. Común del teclado a **GND**.
 - HX711 a **10 muestras por segundo**, como viene de fábrica (pin RATE en
   bajo). Si le pones RATE en alto (80 SPS), cambia `HX_MUESTRAS_POR_SEGUNDO`
   en `config.h`.
 - **C6 Super Mini:** solo tiene 10 pines utilizables en el borde, así que BL y
-  RST de la pantalla van fijos a 3V3 (sin control de brillo).
+  RST de la pantalla van fijos a 3V3 (sin control de brillo). Sus pines son
+  los de la **PCB v2** (una cara, sin puentes; proyecto *Bascula Multiusos*
+  en EasyEDA): cada GPIO queda frente al pin de su conector. La v1 cableada a
+  mano usaba otros pines; no mezcles firmware de una con la otra.
 
 > **Pines que no se tocan.** En el C6: 4, 5, 8, 9, 15 (arranque), 12 y 13 (USB),
 > 16 y 17 (monitor serie), 24–30 (Flash). En el C5 **son otros**: 26, 27, 28
