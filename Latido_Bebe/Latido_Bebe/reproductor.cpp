@@ -101,9 +101,45 @@ static bool i2sPreparar(uint32_t hz) {
   i2sHz = 0;
   i2s.setPins(PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN);
   // Estereo con la misma muestra en L y R: el MAX98357A promedia los dos canales.
-  if (!i2s.begin(I2S_MODE_STD, hz, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) return false;
+  if (!i2s.begin(I2S_MODE_STD, hz, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) {
+    REGISTRO("[audio] el I2S no arranco (BCLK %d, LRC %d, DIN %d)\n", PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN);
+    return false;
+  }
   i2sHz = hz;
+  REGISTRO("[audio] I2S a %u Hz (BCLK %d, LRC %d, DIN %d)\n", (unsigned)hz, PIN_I2S_BCLK, PIN_I2S_LRC, PIN_I2S_DIN);
   return true;
+}
+
+// Prueba de la bocina: dos tonos cortos con entrada y salida suaves. No usa el
+// archivo ni el volumen guardado, asi separa "no hay sonido en el video" de
+// "el amplificador o la bocina no suenan".
+bool reproductorPruebaBocina() {
+  static int16_t tono[256 * 2];
+  static const struct { uint16_t hz, ms; } GOLPES[] = { {330, 130}, {0, 90}, {262, 170}, {0, 150} };
+  const float amplitud = 0.60f * VOLUMEN_TOPE * 32767.0f;
+
+  xSemaphoreTake(candado, portMAX_DELAY);
+  bool bien = i2sHz != 0 || i2sPreparar(16000);
+  if (bien) {
+    for (const auto& g : GOLPES) {
+      const uint32_t total = (uint32_t)i2sHz * g.ms / 1000;
+      for (uint32_t hecho = 0; hecho < total; ) {
+        uint32_t n = total - hecho; if (n > 256) n = 256;
+        for (uint32_t i = 0; i < n; i++) {
+          float t = (float)(hecho + i);
+          int16_t m = 0;
+          if (g.hz) m = (int16_t)(amplitud * sinf(PI * t / total) * sinf(TWO_PI * g.hz * t / i2sHz));
+          tono[2 * i] = tono[2 * i + 1] = m;
+        }
+        i2s.write((const uint8_t*)tono, (size_t)n * 4);
+        hecho += n;
+      }
+    }
+    marca = micros();                                // el reloj del video no cuenta la pausa
+  }
+  xSemaphoreGive(candado);
+  REGISTRO("[audio] prueba de bocina: %s\n", bien ? "enviada" : "sin I2S");
+  return bien;
 }
 
 // ------------------------------------------------------------

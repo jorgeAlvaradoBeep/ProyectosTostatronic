@@ -30,4 +30,7 @@ void reproductorPausa(bool pausar);
 bool reproductorEnPausa();
 bool reproductorActivo();
 void reproductorVolumen(uint8_t porciento);   // 0..100
+// Dos golpes cortos ("lub-dub") directo al amplificador, sin pasar por ningun video y
+// sin depender del volumen guardado. false = el I2S no arranco. Tarda medio segundo.
+bool reproductorPruebaBocina();
 InfoVideo reproductorInfo();

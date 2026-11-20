@@ -72,6 +72,8 @@ button:disabled{opacity:.45}
  <h2>Ajustes</h2>
  <label>Volumen <b id="tVol">-</b><input type="range" id="vol" min="0" max="100" value="70"></label>
  <label id="lBri">Brillo <b id="tBri">-</b><input type="range" id="bri" min="5" max="100" value="100"></label>
+ <button class="sec" id="bocina">&#128266; Probar la bocina</button>
+ <p class="nota" id="tBoc"></p>
  <button class="sec" id="pausa">Pausar</button>
  <button class="sec" id="borrar">Borrar el video</button>
 </div>
@@ -107,6 +109,12 @@ $('vol').onchange=e=>ajuste({volumen:e.target.value,guardar:1});
 $('bri').oninput=e=>{ $('tBri').textContent=e.target.value+' %'; alVuelo({brillo:e.target.value}); };
 $('bri').onchange=e=>ajuste({brillo:e.target.value,guardar:1});
 $('pausa').onclick=async()=>{ await ajuste({pausa:E.pausa?0:1}); estado(); };
+$('bocina').onclick=async()=>{
+  $('tBoc').textContent='Sonando...';
+  try{ const r=await (await fetch('/bocina',{method:'POST'})).json();
+    $('tBoc').textContent=r.ok?'Deben oírse dos golpes. Si no se oyen, revisa el amplificador, la bocina y sus cables. Si se oyen pero el video está mudo, el video se subió sin sonido.':'El audio no arrancó: '+(r.error||'');
+  }catch(e){ $('tBoc').textContent='Sin conexión con el dispositivo'; }
+};
 $('borrar').onclick=async()=>{ if(!confirm('¿Borrar el video del dispositivo?'))return; await fetch('/borrar',{method:'POST'}); estado(); };
 
 // ---------- vista previa y recorte ----------

@@ -18,7 +18,8 @@
  *    - "JPEGDEC" (bitbank2)
  *  Core: esp32 de Espressif >= 3.3.0
  *
- *  Placa y opciones: ver config.h. Conexiones y armado: ver README.md.
+ *  Placa y opciones: ver config.h (PLACA_BAQUELITA escoge el reparto de pines).
+ *  Conexiones y armado: ver README.md.
  * ============================================================
  */
 
@@ -163,6 +164,9 @@ void setup() {
 
   // Saludo: el corazon late un par de segundos con los datos del WiFi
   pantallaWifi();
+#if SONIDO_AL_ENCENDER
+  reproductorPruebaBocina();                     // "lub-dub": confirma amplificador y bocina
+#endif
   uint32_t t = millis();
   while (millis() - t < 2500) { pantallaLatir(); portalTick(); delay(10); }
 

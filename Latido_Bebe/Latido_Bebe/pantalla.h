@@ -12,7 +12,7 @@
 extern Arduino_GFX* gfx;
 
 bool pantallaIniciar();
-void pantallaBrillo(uint8_t porciento);          // 0..100 (necesita el pin BLK cableado)
+void pantallaBrillo(uint8_t porciento);          // 0..100 (solo si la pantalla trae BLK y esta cableado)
 void pantallaApagar();
 
 // Corazon arriba y hasta tres renglones de texto abajo (nullptr = renglon vacio).

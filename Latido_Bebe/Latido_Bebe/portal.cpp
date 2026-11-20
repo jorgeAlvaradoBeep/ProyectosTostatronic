@@ -76,6 +76,12 @@ static void rutaAjustes() {
   responder(200, true);
 }
 
+static void rutaBocina() {
+  actividad = millis();
+  if (reproductorPruebaBocina()) responder(200, true);
+  else responder(500, false, "el I2S no arranco");
+}
+
 static void rutaBorrar() {
   actividad = millis();
   reproductorCerrar();
@@ -155,6 +161,7 @@ void portalIniciar() {
   servidor.on("/estado", HTTP_GET, rutaEstado);
   servidor.on("/ajustes", HTTP_POST, rutaAjustes);
   servidor.on("/borrar", HTTP_POST, rutaBorrar);
+  servidor.on("/bocina", HTTP_POST, rutaBocina);
   servidor.on("/subir", HTTP_POST, rutaSubirFin, rutaSubirTrozo);
   servidor.onNotFound(rutaOtra);
 }
