@@ -89,7 +89,7 @@ la banda y el alfa que quedaron.
 - Con el plato vacío y estable, el **0.0 debe quedarse quieto**.
 - Al poner un peso, debe decir **ESTABLE** en más o menos el tiempo que
   reportó el asistente.
-- En la página web, pestaña **Tiempo real**: la línea gris (cada muestra
+- En la página web, pestaña **En vivo**: la línea gris (cada muestra
   del HX711) baila; la azul (filtro) mucho menos; la blanca (lo que muestra
   la pantalla) va en escalones limpios. Abajo, *Filtro* dice las muestras y
   el ruido del perfil aplicado; si dice *de fábrica (sin afinar)*, el
@@ -141,7 +141,7 @@ Todo está en `ruido.h` (funciones puras, sin Arduino) y se aplica en
    √(α/2). Se pide que lo mostrado quede en `RUIDO_PANTALLA_OBJETIVO_DIV` =
    0.15 divisiones: `α = 2 · (0.15 div / (σ/√n))²`, entre 0.03 y 0.2.
 5. **Asentamiento.** Solo informativo: va a la pantalla final y a la pestaña
-   Tiempo real.
+   En vivo.
 
 Los objetivos (0.3 y 0.15 divisiones), los 6 s de escucha, el tope de 8 s y
 el umbral de detección (20 divisiones) están en `config.h`, sección

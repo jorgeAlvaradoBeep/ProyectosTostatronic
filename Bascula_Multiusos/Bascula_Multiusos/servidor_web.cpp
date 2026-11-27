@@ -13,7 +13,9 @@
 #include "contador.h"
 #include "calibracion.h"
 #include "actualizador.h"
+#include "erp.h"
 #include "paginas.h"
+#include "alimentos.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <Update.h>
@@ -126,6 +128,17 @@ void rutaEstilo() {
   servidor.send_P(200, "text/css", PAGINA_ESTILO);
 }
 
+/* La lista de alimentos del modo cocina (alimentos.h). La pagina la pide
+ * al entrar a la pestana Cocina y la deja guardada en el telefono; con el
+ * ETag, si ya tiene la misma version la bascula no la vuelve a mandar. */
+void rutaAlimentos() {
+  static const char ETIQUETA[] = "\"" ALIMENTOS_VERSION "\"";
+  servidor.sendHeader("Cache-Control", "no-cache");
+  servidor.sendHeader("ETag", ETIQUETA);
+  if (servidor.header("If-None-Match") == ETIQUETA) { servidor.send(304, "application/json", ""); return; }
+  servidor.send_P(200, "application/json", ALIMENTOS_JSON);
+}
+
 void rutaActualizar() {
   servidor.sendHeader("Cache-Control", "no-store");
   servidor.send_P(200, "text/html", PAGINA_ACTUALIZAR);
@@ -206,7 +219,7 @@ void rutaEstado() {
   }
 
   String json;
-  json.reserve(480);
+  json.reserve(560);
   json += "{\"placa\":\"" NOMBRE_PLACA "\",\"idPlaca\":\"" ID_PLACA "\",\"version\":\"" PROYECTO_VERSION "\"";
   json += ",\"ap\":\"" RED_AP_SSID "\",\"mdns\":\"" RED_NOMBRE_MDNS "\"";
   json += ",\"red\":\"";    json += REDES[r.estado];  json += '"';
@@ -231,6 +244,9 @@ void rutaEstado() {
   json += ",\"srvNotas\":\"" + escaparJson(s.notas) + "\"";
   json += ",\"srvPorciento\":"; json += String(s.porciento);
   json += ",\"srvError\":\"" + escaparJson(s.error) + "\"";
+  // WebSocket para ERP (erp.h)
+  json += ",\"erpPuerto\":";   json += String(ERP_PUERTO);
+  json += ",\"erpClientes\":"; json += String(erp::clientes());
   json += '}';
 
   servidor.sendHeader("Cache-Control", "no-store");
@@ -579,6 +595,7 @@ void rutaSubida() {
       if (ota != OTA_ABIERTA && ota != OTA_ERROR) return;   // sin permiso: el archivo se ignora completo
       if (actualizador::ocupado()) return;                  // ya esta llegando uno del servidor
       soltarOyentes();                                      // nada mas compite por el radio
+      erp::soltarClientes();
       otaTotal     = servidor.clientContentLength();        // el archivo mas unos bytes del formulario
       otaRecibidos = 0;
       otaPorciento = 0;
@@ -648,6 +665,7 @@ void arrancar() {
     servidor.on("/tara", HTTP_POST, rutaTara);
     servidor.on("/cero", HTTP_POST, rutaCero);
     servidor.on("/unidad", HTTP_POST, rutaUnidad);
+    servidor.on("/alimentos.json", HTTP_GET, rutaAlimentos);
 
     // contador de piezas
     servidor.on("/piezas", HTTP_GET, rutaPiezasLista);
@@ -664,17 +682,21 @@ void arrancar() {
     servidor.on("/actualizar", HTTP_GET, rutaActualizar);
     servidor.on("/actualizar", HTTP_POST, rutaSubidaFin, rutaSubida);
 
+    static const char* CABECERAS[] = { "If-None-Match" };
+    servidor.collectHeaders(CABECERAS, 1);
     servidor.onNotFound(rutaDesconocida);
     servidor.enableDelay(false);   // loop() ya cede el CPU por su cuenta
     rutasListas = true;
   }
   servidor.begin();
+  erp::arrancar();
   corriendo = true;
 }
 
 void detener() {
   if (!corriendo) return;
   soltarOyentes();
+  erp::detener();
   servidor.stop();
   corriendo  = false;
   calAbierta = false;
@@ -685,6 +707,7 @@ void atender() {
   if (!corriendo) return;
   servidor.handleClient();
   atenderOyentes();
+  erp::atender();
 
   uint32_t ahora = millis();
 

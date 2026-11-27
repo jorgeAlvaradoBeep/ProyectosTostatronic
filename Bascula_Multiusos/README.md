@@ -6,15 +6,14 @@ Báscula con pantalla redonda GC9A01, contador de piezas por peso, calorías por
 alimento y página web con el peso en vivo. Aprovecha el WiFi 6 del ESP32-C6 y
 el WiFi 6 de doble banda (2.4 y 5 GHz) del ESP32-C5.
 
-> **Estado: fase 4 de 6 — página web y contador de piezas.** Ya pesa en gramos,
-> kilos u onzas (peso estable, tara, cero, calibración guardada), **cuenta
-> piezas por peso** y se conecta al WiFi **sin claves en el código**. Ya
-> conectada sirve una página con el **peso en vivo**, el contador de piezas y
-> los ajustes, y el firmware se actualiza desde el navegador, sin cable. Desde
-> la **v0.5**, además, al arrancar consulta el servidor de Tostatronic y, si
-> hay una versión más nueva para su placa, **ofrece instalarla** desde la
-> pantalla. El modo calorías llega en la fase 5; el README completo, en la
-> fase 6.
+> **Versión 1.0 — estable.** Pesa en gramos, kilos u onzas (peso estable, tara,
+> cero, calibración con tres pesos), **cuenta piezas por peso**, se conecta al
+> WiFi **sin claves en el código** y sirve una página con el **peso en vivo**.
+> La 1.0 agrega el **modo cocina** (calorías estimadas del alimento en crudo,
+> con datos de USDA FoodData Central) y la **conexión con un ERP por
+> WebSocket**, para guardar en su base de datos el peso de productos y
+> componentes. El firmware se actualiza solo desde el servidor de Tostatronic
+> o subiendo el archivo desde el navegador.
 
 ---
 
@@ -134,7 +133,7 @@ Al terminar dice el ruido (±0.08 g), el tamaño del filtro que eligió (de 5 a
 banda de estabilidad (1 división, o 3 sigmas si la celda no da para tanto) y
 el promedio largo. Se guarda en la NVS y se aplica al instante; hazlo una vez
 en el lugar donde va a trabajar la báscula, y de nuevo si la mueves de mesa o
-cambias de celda. La pestaña **Tiempo real** de la página web muestra el
+cambias de celda. La pestaña **En vivo** de la página web muestra el
 efecto: la línea gris es cada muestra del HX711, la azul el filtro y la
 blanca lo que ve la pantalla.
 
@@ -197,9 +196,10 @@ instalar nada.
 | Pestaña | Qué hay |
 |---|---|
 | **Báscula** | Peso en vivo, estable / midiendo, **Tara**, **Cero** y la unidad |
-| **Tiempo real** | Una réplica de la pantalla redonda (número, estado y anillo de estabilidad) y una gráfica de los últimos 30 s con la muestra cruda, el filtrado y lo que se muestra; abajo, el ruido pico a pico, las muestras por segundo y el filtro en uso |
+| **En vivo** | Una réplica de la pantalla redonda (número, estado y anillo de estabilidad) y una gráfica de los últimos 30 s con la muestra cruda, el filtrado y lo que se muestra; abajo, el ruido pico a pico, las muestras por segundo y el filtro en uso |
 | **Piezas** | El contador completo: tomar la muestra ("El peso actual es de X g. ¿Cuántas unidades son?"), el conteo en vivo con sus avisos, y las piezas guardadas (usar, poner nombre, borrar) |
-| **Ajustes** | Datos de la conexión, versión instalada y si el **servidor** tiene una más nueva, **recalibrar**, subir un firmware y olvidar la red |
+| **Cocina** | Calorías estimadas del alimento que está en el plato, en crudo, y la suma de una receta (ver [Modo cocina](#modo-cocina)) |
+| **Ajustes** | Datos de la conexión, la dirección para el **ERP**, versión instalada y si el **servidor** tiene una más nueva, **recalibrar**, subir un firmware y olvidar la red |
 
 Lo que se hace en la página se ve al instante en la pantalla de la báscula, y
 al revés: son la misma báscula. Hasta 4 navegadores a la vez.
@@ -212,6 +212,64 @@ firmware: **MENÚ → Conexión → OK → Calibrar web** abre 5 minutos. Es el 
 asistente de tres pesos: cero, y luego peso bajo, medio y alto; con el tercero
 se guarda, y si alguno no concuerda la página dice cuál repetir. Tara, cero,
 unidad y conteo no piden permiso: cualquiera en tu red puede usarlos.
+
+---
+
+## Modo cocina
+
+En la página, pestaña **Cocina**: elige un alimento, ponlo en el plato y la
+báscula dice cuántas calorías tiene esa cantidad **en crudo**, antes de
+cocinarlo o prepararlo.
+
+1. Si usas un recipiente, ponlo vacío y toca **Tara**.
+2. Busca el alimento (pollo, arroz, jitomate…) y tócalo.
+3. Pon el alimento: el número grande son sus kilocalorías.
+4. **Sumar a la receta** lo agrega a la lista y va llevando el total. Para el
+   siguiente ingrediente en el mismo recipiente, toca **Tara** y repite.
+
+- La lista (100 alimentos comunes) **va dentro de la báscula**: funciona sin
+  internet. El teléfono la descarga de la báscula la primera vez que entra a
+  Cocina y la deja guardada; solo la vuelve a bajar si la báscula trae una
+  versión distinta. La receta a medias también se queda en el teléfono.
+- **Las calorías son estimadas y pueden fallar.** El valor real cambia con la
+  variedad, la madurez, el corte y la grasa de cada pieza. Corresponden a la
+  parte comestible: pesa sin cáscara, hueso ni semilla. No sustituyen la
+  orientación de un profesional de la salud.
+- **De dónde sale la información nutrimental:** USDA FoodData Central, base
+  SR Legacy (abril de 2018), del Departamento de Agricultura de los Estados
+  Unidos — <https://fdc.nal.usda.gov>. Ningún valor está escrito a mano:
+  `docs/herramientas/generar_alimentos.py` los toma de esa base por su número
+  FDC y genera `alimentos.h`. La lista completa, con el número y el nombre
+  original de cada alimento, está en [`docs/ALIMENTOS.md`](docs/ALIMENTOS.md).
+- Para agregar o quitar alimentos: edita la lista de ese script, córrelo y
+  vuelve a cargar el firmware.
+
+---
+
+## Conexión con un ERP (WebSocket)
+
+La báscula es un **servidor WebSocket** en el puerto 81:
+
+```
+ws://tostabascula.local:81/      ws://<IP de la báscula>:81/
+```
+
+Un ERP o punto de venta de la misma red se conecta ahí y recibe el peso en
+vivo, en JSON y siempre en gramos. Para guardar el peso de un producto manda
+`{"cmd":"capturar","id":"<su clave>","minimo_g":1}` y la báscula responde una
+sola vez, con el peso **ya asentado**:
+
+```json
+{"tipo":"captura","id":"prod-4821","ok":true,"g":152.3,"bruto":152.3,"tara":0.0,"estable":true,"estado":"ok","div":0.1,"cap":1000}
+```
+
+También acepta `leer`, `tara`, `cero` y apagar el peso en vivo. Calibrar y
+cambiar el firmware **no** se puede por WebSocket. El protocolo completo, las
+reglas para que la conexión sea estable y ejemplos en C#, Python y JavaScript
+están en [`docs/ERP_WEBSOCKET.md`](docs/ERP_WEBSOCKET.md).
+
+Para probarlo sin programar, abre `docs/herramientas/probar_websocket.html`
+con doble clic y escribe la IP de la báscula.
 
 ---
 
@@ -346,6 +404,9 @@ la celda (ver `ruido.h`).
 | `compilar_todas.sh` | Compila el sketch para las 4 placas con `arduino-cli` (el que trae el Arduino IDE sirve) |
 | `publicar_firmware.sh` | Compila las 4 placas, arma `versiones.json` (tamaño y SHA-256) y lo sube al servidor de actualizaciones (ver `docs/ACTUALIZACION_VPS.md`) |
 | `simulador/simular.sh` | Corre la interfaz real contra una pantalla simulada y guarda capturas |
+| `generar_alimentos.py` | Genera `alimentos.h` y `docs/ALIMENTOS.md` con las calorías de la base SR Legacy de USDA |
+| `probar_websocket.html` | Página para probar a mano el WebSocket del ERP: peso en vivo, órdenes y bitácora |
+| `prueba_erp/probar_erp.py` | Pruebas automáticas del WebSocket: contra una báscula real (`--bascula IP`) o, sin báscula, compilando `erp.cpp` en la computadora |
 
 ---
 

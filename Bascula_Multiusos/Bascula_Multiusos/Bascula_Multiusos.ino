@@ -10,18 +10,22 @@
  *  Aprovecha el WiFi 6 del ESP32-C6 y el WiFi 6 de doble banda
  *  (2.4 y 5 GHz) del ESP32-C5.
  *
- *  >>> ESTADO: FASE 4 de 6 - PAGINA WEB Y CONTADOR DE PIEZAS <<<
- *  Ya pesa en gramos, kilos u onzas (filtro de mediana, peso
- *  estable, tara, cero y calibracion guardada en la NVS), CUENTA
- *  PIEZAS por peso (con perfiles guardados y avisos cuando el
- *  conteo no es confiable) y se conecta al WiFi SIN claves en el
+ *  >>> VERSION 1.0 - ESTABLE <<<
+ *  Pesa en gramos, kilos u onzas (filtro de mediana, peso estable,
+ *  tara, cero y calibracion con tres pesos guardada en la NVS),
+ *  CUENTA PIEZAS por peso y se conecta al WiFi SIN claves en el
  *  codigo: abre la red "Tostatronic-Bascula" con un portal para
- *  elegir tu red desde el telefono. Ya conectada sirve una pagina
- *  con el peso en vivo, el contador de piezas y los ajustes, y el
- *  firmware se actualiza desde el navegador, sin cable. Ademas, al
- *  arrancar consulta el servidor de Tostatronic y, si hay una
- *  version mas nueva para su placa, ofrece instalarla (ver
- *  actualizador.h).
+ *  elegir tu red desde el telefono. Ya conectada:
+ *
+ *    - sirve una pagina con el peso en vivo, el contador de piezas,
+ *      el MODO COCINA (calorias estimadas del alimento en crudo,
+ *      datos de USDA FoodData Central) y los ajustes;
+ *    - entrega el peso por WEBSOCKET (puerto 81) a un ERP o punto de
+ *      venta, para guardar el peso de productos y componentes
+ *      (ver erp.h y docs/ERP_WEBSOCKET.md);
+ *    - se actualiza sin cable: desde el navegador o desde el
+ *      servidor de Tostatronic, que consulta al arrancar (ver
+ *      actualizador.h).
  *
  *  El WiFi es un extra: la bascula pesa completa sin el, y nada de
  *  la red detiene ni reinicia la placa.
@@ -43,7 +47,7 @@
  *  LIBRERIAS (Gestor de librerias del Arduino IDE)
  *  ------------------------------------------------------------
  *    GFX Library for Arduino (moononournation)  >= 1.6.5
- *    ArduinoJson (Benoit Blanchon)              >= 7   (lista de versiones del servidor)
+ *    ArduinoJson (Benoit Blanchon)              >= 7   (lista de versiones y ordenes del ERP)
  *    Core: esp32 de Espressif >= 3.3.0 (el C5 no existe antes)
  *
  *    NO uses TFT_eSPI: no compila para el ESP32-C6 con el core 3.x.
@@ -75,6 +79,9 @@
  *    teclado.h/.cpp      antirrebote y pulsacion corta / larga
  *    red.h/.cpp          WiFi: portal cautivo, red guardada, mDNS
  *    servidor_web.h/.cpp paginas, peso en vivo, ordenes y firmware
+ *    erp.h/.cpp          el peso por WebSocket, para un ERP
+ *    ws_trama.h          tramas de WebSocket (RFC 6455)
+ *    alimentos.h         GENERADO: alimentos del modo cocina (docs/herramientas/generar_alimentos.py)
  *    actualizador.h/.cpp firmware nuevo desde el servidor de Tostatronic
  *    paginas.h           el HTML, embebido (sin nada de internet)
  *    prueba_wifi.h/.cpp  radio transmitiendo, para el Diagnostico

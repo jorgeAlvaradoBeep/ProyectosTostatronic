@@ -6,8 +6,9 @@
  *
  *  PAGINA_ESTILO     -> hoja de estilos comun (/estilo.css)
  *  PAGINA_PORTAL     -> portal cautivo: lista las redes y pide la clave
- *  PAGINA_BASCULA    -> el peso en vivo, el contador de piezas y los
- *                       ajustes (conexion, recalibrar, firmware)
+ *  PAGINA_BASCULA    -> el peso en vivo, el contador de piezas, el modo
+ *                       cocina (calorias en crudo) y los ajustes
+ *                       (conexion, ERP, recalibrar, firmware)
  *  PAGINA_ACTUALIZAR -> recibe un firmware nuevo por WiFi
  *
  *  Todo va embebido en el firmware y nada se pide a internet (ni
@@ -89,8 +90,8 @@ ol b{color:var(--texto)}
 footer{text-align:center;padding:8px 16px 32px;font-size:13px;color:var(--tenue)}
 footer a{color:var(--azul);text-decoration:none}
 .pestanas{display:flex;border-bottom:1px solid var(--borde)}
-.pestanas button{flex:1;background:transparent;color:var(--tenue);border-radius:0;padding:12px 4px;font-weight:600;
-border-bottom:2px solid transparent}
+.pestanas button{flex:1;background:transparent;color:var(--tenue);border-radius:0;padding:12px 2px;font-weight:600;
+font-size:14px;border-bottom:2px solid transparent}
 .pestanas button.on{color:var(--azul);border-bottom-color:var(--azul)}
 .visor{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;padding:20px 12px;text-align:center;margin-bottom:12px}
 .rotulo{font-size:12px;letter-spacing:.14em;color:var(--azul);font-weight:700}
@@ -121,6 +122,16 @@ align-items:center;justify-content:center;text-align:center;gap:2px}
 .leyenda{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--tenue);margin-bottom:12px}
 .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .l1{background:#56687a}.l2{background:var(--azul)}.l3{background:var(--texto)}
+.alimentos{max-height:288px;overflow-y:auto;margin-top:4px;scrollbar-color:var(--borde) transparent}
+.alimentos .ssid,.receta .ssid{white-space:normal}
+.alimentos li{padding:10px 12px;margin-bottom:4px;border-radius:10px}
+.alimentos li.on{border-color:var(--azul);background:rgba(75,168,245,.14)}
+.alimentos li.grupo{background:transparent;border:0;cursor:default;padding:10px 2px 2px;font-size:11px;
+letter-spacing:.12em;text-transform:uppercase;color:var(--tenue)}
+.alimentos small,.receta small{color:var(--tenue);white-space:nowrap}
+.total{font-size:18px;margin:4px 0 16px}
+.legal{border-top:1px solid var(--borde);padding-top:14px;margin-top:18px}
+.legal b{color:var(--texto)}
 [hidden]{display:none!important}
 )CSS";
 
@@ -300,8 +311,9 @@ const char PAGINA_BASCULA[] PROGMEM = R"HTML(<!DOCTYPE html>
 <header><span class="marca">TOSTATRONIC</span><span id="placa" class="modelo">BÁSCULA MULTIUSOS</span></header>
 <nav class="pestanas">
   <button data-v="vBascula" class="on">Báscula</button>
-  <button data-v="vVivo">Tiempo real</button>
+  <button data-v="vVivo">En vivo</button>
   <button data-v="vPiezas">Piezas</button>
+  <button data-v="vCocina">Cocina</button>
   <button data-v="vAjustes">Ajustes</button>
 </nav>
 <main>
@@ -371,6 +383,36 @@ const char PAGINA_BASCULA[] PROGMEM = R"HTML(<!DOCTYPE html>
     <p id="pzVacia" class="nota">Aún no hay piezas guardadas.</p>
   </section>
 
+  <section id="vCocina" hidden>
+    <div class="visor">
+      <p class="rotulo">CALORÍAS ESTIMADAS · EN CRUDO</p>
+      <p><span id="coNumero" class="numero">–</span> <span class="unidadGrande">kcal</span></p>
+      <p id="coEstado" class="estadoPeso">elige un alimento de la lista</p>
+      <p id="coDetalle" class="chico"></p>
+    </div>
+    <div class="dos"><button id="btnCoTara" class="borde">Tara</button><button id="btnCoSumar">Sumar a la receta</button></div>
+
+    <div class="tarjeta">
+      <label for="coBuscar">Alimento</label>
+      <input id="coBuscar" type="search" placeholder="Buscar: pollo, arroz, jitomate…" autocomplete="off">
+      <ul id="coLista" class="alimentos"></ul>
+      <p id="coNota" class="chico">Cargando la lista de alimentos…</p>
+    </div>
+
+    <div id="coReceta" hidden>
+      <div class="fila"><h2>Receta</h2><button id="btnCoLimpiar" class="sec">Vaciar</button></div>
+      <ul id="coRecetaLista" class="receta"></ul>
+      <p class="total">Total ≈ <b id="coTotal">0</b> kcal · <span id="coTotalG" class="chico"></span></p>
+    </div>
+
+    <p class="chico legal">Las calorías son <b>estimadas y pueden fallar</b>: el valor real cambia con la
+    variedad, la madurez, el corte y la grasa de cada alimento. Corresponden al alimento <b>en crudo</b>
+    (antes de cocinarlo o prepararlo) y a su parte comestible: pésalo sin cáscara, hueso ni semilla.
+    No sustituyen la orientación de un profesional de la salud.<br><br>
+    La información nutrimental se sacó de: <b id="coFuente">USDA FoodData Central, Departamento de
+    Agricultura de los Estados Unidos (USDA) · fdc.nal.usda.gov</b></p>
+  </section>
+
   <section id="vAjustes" hidden>
     <h2>Conexión</h2>
     <div class="datos">
@@ -382,6 +424,7 @@ const char PAGINA_BASCULA[] PROGMEM = R"HTML(<!DOCTYPE html>
       <div class="dato ancho"><span>Dirección</span><b id="dIp">–</b></div>
       <div class="dato ancho"><span>Firmware</span><b id="dVersion">–</b></div>
       <div class="dato ancho"><span>Servidor</span><b id="dServidor">–</b></div>
+      <div class="dato ancho"><span>ERP (WebSocket)</span><b id="dErp">–</b></div>
     </div>
 
     <div class="tarjeta">
@@ -518,7 +561,91 @@ function pintar(){
   if(c.puntos!==calPuntoPintado){calPuntoPintado=c.puntos;if(c.sig)$('calGramos').value=c.sig;}
   poner('calAvance',abierto&&c.cero?(c.puntos?'Pesos tomados: '+c.puntos+' de '+c.total+'. Pon el siguiente, más pesado.':'Cero tomado. Pon el primer peso, el más ligero.'):'');
 
+  pintarCocina();
   pintarVivo();
+}
+
+// ---- cocina: calorias estimadas del alimento en crudo ----
+// La lista vive en la bascula (/alimentos.json). Se pide al entrar a la
+// pestana y se guarda en el telefono: la siguiente vez aparece al instante,
+// y solo se reemplaza si la bascula trae una version distinta.
+let comida=null, elegido=null, receta=[], comidaPedida=false;
+function guardado(k){try{return JSON.parse(localStorage.getItem(k));}catch(x){return null;}}
+function guardar(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(x){}}
+function sinAcentos(t){return t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function gramosAhora(){return Math.round(e.neto/e.div)*e.div;}
+
+function ponerComida(j){
+  if(!j||!Array.isArray(j.a)||!Array.isArray(j.grupos))return false;
+  comida=j;
+  // El alimento elegido se recuerda por nombre: sobrevive a un cambio de lista.
+  const nombre=elegido?elegido[1]:guardado('tostaElegido');
+  elegido=j.a.find(a=>a[1]===nombre)||null;
+  if(j.fuente)$('coFuente').textContent=j.fuente+', '+j.organismo+' · '+j.sitio;
+  pintarComida();pintarCocina();
+  return true;
+}
+function cargarComida(){
+  if(!comida)ponerComida(guardado('tostaAlimentos'));
+  if(comidaPedida)return;
+  comidaPedida=true;
+  fetch('/alimentos.json').then(r=>r.json()).then(j=>{
+    if(comida&&comida.v===j.v)return;
+    if(ponerComida(j))guardar('tostaAlimentos',j);
+  }).catch(()=>{
+    comidaPedida=false;
+    if(!comida)poner('coNota','No se pudo traer la lista de alimentos. Revisa la conexión con la báscula.');
+  });
+}
+function pintarComida(){
+  const ul=$('coLista');ul.innerHTML='';
+  if(!comida)return;
+  const q=sinAcentos($('coBuscar').value.trim());
+  let grupo=-1,n=0;
+  comida.a.forEach(a=>{
+    if(q&&!sinAcentos(a[1]).includes(q))return;
+    if(a[0]!==grupo){
+      grupo=a[0];
+      const g=document.createElement('li');g.className='grupo';g.textContent=comida.grupos[grupo]||'';ul.appendChild(g);
+    }
+    const li=document.createElement('li'), s=document.createElement('span'), k=document.createElement('small');
+    s.className='ssid';s.textContent=a[1];
+    k.textContent=a[2]+' kcal / 100 g';
+    if(elegido&&elegido[1]===a[1])li.className='on';
+    li.appendChild(s);li.appendChild(k);
+    li.onclick=()=>{elegido=a;guardar('tostaElegido',a[1]);pintarComida();pintarCocina();};
+    ul.appendChild(li);n++;
+  });
+  poner('coNota',n?'':'Ningún alimento coincide con la búsqueda.');
+}
+function pintarCocina(){
+  if($('vCocina').hidden||!e)return;
+  if(!(e.celda&&e.cal&&!e.sobre)){
+    poner('coNumero','–');poner('coEstado','la báscula no puede pesar ahora','estadoPeso mal');poner('coDetalle','');return;
+  }
+  if(!elegido){
+    poner('coNumero','–');poner('coEstado','elige un alimento de la lista','estadoPeso');poner('coDetalle',conUnidad(e.neto));return;
+  }
+  poner('coNumero',Math.round(gramosAhora()*elegido[2]/100));
+  poner('coEstado',e.estable?'● ESTABLE':'midiendo…','estadoPeso'+(e.estable?' bien':''));
+  poner('coDetalle',conUnidad(e.neto)+' de '+elegido[1]+' · '+elegido[2]+' kcal por cada 100 g');
+}
+function pintarReceta(){
+  const ul=$('coRecetaLista');ul.innerHTML='';
+  let kcal=0,g=0;
+  receta.forEach((r,i)=>{
+    kcal+=r.k;g+=r.g;
+    const li=document.createElement('li'), s=document.createElement('span'), d=document.createElement('small');
+    li.className='pieza';
+    s.className='ssid';s.textContent=r.n;
+    d.textContent=r.t+' · '+Math.round(r.k)+' kcal';
+    li.appendChild(s);li.appendChild(d);
+    li.appendChild(mini('Quitar',()=>{receta.splice(i,1);guardar('tostaReceta',receta);pintarReceta();}));
+    ul.appendChild(li);
+  });
+  $('coReceta').hidden=!receta.length;
+  poner('coTotal',Math.round(kcal));
+  poner('coTotalG',Math.round(g)+' g en total');
 }
 
 // ---- tiempo real: replica de la pantalla redonda y grafica ----
@@ -609,6 +736,10 @@ function refrescarConexion(){
       error:'no se pudo: '+j.srvError};
     $('dServidor').textContent=srv[j.srvEstado]||'–';
     $('dServidor').className=j.srvEstado==='disponible'?'azul':'';
+    // Donde se conecta un ERP para leer el peso (ver docs/ERP_WEBSOCKET.md).
+    $('dErp').textContent='ws://'+location.hostname+':'+j.erpPuerto+' · '+
+      (j.erpClientes?j.erpClientes+(j.erpClientes>1?' conectados':' conectado'):'nadie conectado');
+    $('dErp').className=j.erpClientes?'azul':'';
     if(j.red!=='conectada'){$('dRed').textContent='sin WiFi: usando la red de la báscula';return;}
     $('dRed').textContent=j.ssid;
     $('dEstandar').textContent=j.estandar+(j.norma&&j.norma!==j.estandar?' · '+j.norma:'');
@@ -622,15 +753,32 @@ function refrescarConexion(){
 // ---- botones ----
 document.querySelectorAll('.pestanas button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.pestanas button').forEach(x=>x.className=(x===b)?'on':'');
-  ['vBascula','vVivo','vPiezas','vAjustes'].forEach(v=>$(v).hidden=(v!==b.dataset.v));
+  ['vBascula','vVivo','vPiezas','vCocina','vAjustes'].forEach(v=>$(v).hidden=(v!==b.dataset.v));
   aviso('');
   if(b.dataset.v==='vVivo'&&e)pintarVivo();
   if(b.dataset.v==='vPiezas')cargarPiezas();
+  if(b.dataset.v==='vCocina'){cargarComida();pintarReceta();pintarCocina();}
   if(b.dataset.v==='vAjustes')refrescarConexion();
 });
 
 const tara=()=>hacer(ordenEstable('/tara'),'Tara lista.');
-$('btnTara').onclick=tara;$('btnPzTara').onclick=tara;$('btnPzTara2').onclick=tara;
+$('btnTara').onclick=tara;$('btnPzTara').onclick=tara;$('btnPzTara2').onclick=tara;$('btnCoTara').onclick=tara;
+
+$('coBuscar').oninput=pintarComida;
+$('btnCoSumar').onclick=()=>{
+  if(!e||!(e.celda&&e.cal&&!e.sobre)){aviso('La báscula no puede pesar ahora.');return;}
+  if(!elegido){aviso('Primero elige un alimento de la lista.');return;}
+  if(!e.estable){aviso(MOTIVOS.inestable);return;}
+  const g=gramosAhora();
+  if(!(g>0)){aviso('No hay nada en el plato.');return;}
+  receta.push({n:elegido[1],g:g,t:g.toFixed(e.div<1?1:0)+' g',k:g*elegido[2]/100});
+  guardar('tostaReceta',receta);pintarReceta();
+  aviso('Sumado a la receta. Para pesar el siguiente ingrediente en el mismo recipiente, toca Tara.',true);
+};
+$('btnCoLimpiar').onclick=()=>{receta=[];guardar('tostaReceta',receta);pintarReceta();};
+// La receta a medias sobrevive a recargar la pagina (se guarda en el telefono).
+receta=(guardado('tostaReceta')||[]).filter(r=>r&&typeof r.n==='string'&&r.g>0&&r.k>=0&&typeof r.t==='string');
+
 $('btnCero').onclick=()=>hacer(ordenEstable('/cero'),'Cero tomado.');
 document.querySelectorAll('#unidades button').forEach(b=>b.onclick=()=>hacer(orden('/unidad',{u:b.dataset.u})));
 

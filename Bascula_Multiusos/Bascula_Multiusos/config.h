@@ -320,6 +320,22 @@ const uint32_t CAL_WEB_VENTANA_MS = 300000;  // 5 minutos
 const uint16_t WEB_PESO_MS      = 200;
 const uint8_t  WEB_MAX_OYENTES  = 4;
 
+// ------------------ ERP (WebSocket) ------------------
+// La bascula es un servidor WebSocket: un ERP o punto de venta de la misma
+// red se conecta a ws://<ip>:81/ y recibe el peso en vivo, o pide una
+// captura del peso ya asentado para guardarlo (ver erp.h y
+// docs/ERP_WEBSOCKET.md).
+const uint16_t ERP_PUERTO         = 81;
+const uint8_t  ERP_PROTOCOLO      = 1;       // sube si un mensaje cambia de forma
+const uint8_t  ERP_MAX_CLIENTES   = 3;       // conexiones a la vez; una mas saca a la mas callada
+const uint16_t ERP_PESO_MS        = 200;     // cada cuanto se revisa si hay peso nuevo que mandar
+const uint32_t ERP_PING_MS        = 20000;   // ping a cada cliente, para saber que sigue ahi
+const uint32_t ERP_SIN_SENAL_MS   = 65000;   // sin contestar nada en este tiempo: se suelta
+const uint32_t ERP_SALUDO_MS      = 5000;    // tope para terminar el saludo HTTP
+const uint32_t ERP_CIERRE_MS      = 1000;    // tras mandar el cierre, lo que se espera a que el cliente corte
+const uint32_t ERP_CAPTURA_MS     = 5000;    // espera de una captura si el ERP no dice otra
+const uint32_t ERP_CAPTURA_MAX_MS = 30000;   // lo mas que puede pedir
+
 // Un firmware recien llegado se da por bueno hasta que lleva este tiempo
 // corriendo. Si se reinicia antes (no arranca, se cuelga), la placa vuelve
 // sola al firmware anterior.
@@ -355,7 +371,7 @@ const uint32_t OTA_DESCARGA_ESPERA_MS = 15000;   // sin datos este tiempo: se co
 // ------------------ ATRIBUCION ------------------
 
 #define PROYECTO_NOMBRE   "Báscula Multiusos"
-#define PROYECTO_VERSION  "0.7"
+#define PROYECTO_VERSION  "1.0"
 #define PROYECTO_AUTOR    "Tostatronic"
 #define PROYECTO_ING      "Ing. Jorge Alvarado"
 #define PROYECTO_WEB      "tostatronic.com"

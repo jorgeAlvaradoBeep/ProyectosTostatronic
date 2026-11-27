@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Báscula Tostatronic - probar WebSocket</title>
+<!--
+  Probador del WebSocket para ERP de la Báscula Multiusos.
+  Desarrollado por Tostatronic - Ing. Jorge Alvarado
+
+  Abre este archivo con doble clic (file://), escribe la IP de la báscula y
+  conecta. No necesita internet ni instalar nada. El protocolo está en
+  docs/ERP_WEBSOCKET.md.
+-->
+<style>
+:root{--fondo:#101519;--tarjeta:#1A222A;--borde:#2A353F;--texto:#F3F6F4;--tenue:#93A1AA;--verde:#2DD4A7;--azul:#4BA8F5;--ambar:#F0B429;--naranja:#FF5C38}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:20px;margin-bottom:4px}
+p.sub{color:var(--tenue);margin-bottom:16px}
+.tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:12px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:var(--fondo);color:var(--texto);min-width:0}
+input.ancho{flex:1}
+input.corto{width:110px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:var(--azul);color:var(--fondo)}
+button.borde{background:transparent;color:var(--texto);border:1px solid var(--borde)}
+button:disabled{opacity:.4;cursor:default}
+label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);display:block;margin:10px 0 4px}
+.peso{font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.peso small{font-size:20px;color:var(--tenue);font-weight:400}
+.estado{color:var(--tenue);min-height:1.4em}
+.bien{color:var(--verde)}.mal{color:var(--naranja)}.alerta{color:var(--ambar)}
+#bitacora{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;height:300px;overflow:auto;white-space:pre-wrap;word-break:break-all;background:var(--fondo);border:1px solid var(--borde);border-radius:10px;padding:10px}
+#bitacora .sale{color:var(--azul)}#bitacora .nota{color:var(--ambar)}#bitacora .peso0{color:var(--tenue)}
+footer{color:var(--tenue);font-size:13px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Báscula Tostatronic · probar WebSocket</h1>
+  <p class="sub">Lo mismo que hará tu ERP: conectarse a la báscula, ver el peso y pedir una captura.</p>
+
+  <div class="tarjeta">
+    <div class="fila">
+      <input id="ip" class="ancho" placeholder="IP de la báscula (192.168.1.50) o tostabascula.local" autocomplete="off" spellcheck="false">
+      <button id="btnConectar">Conectar</button>
+    </div>
+    <p id="conexion" class="estado" style="margin-top:8px">Sin conectar.</p>
+  </div>
+
+  <div class="tarjeta">
+    <p class="peso"><span id="g">–</span> <small>g</small></p>
+    <p id="estado" class="estado"></p>
+  </div>
+
+  <div class="tarjeta">
+    <div class="fila">
+      <button data-cmd="capturar" disabled>Capturar</button>
+      <button data-cmd="leer" class="borde" disabled>Leer</button>
+      <button data-cmd="tara" class="borde" disabled>Tara</button>
+      <button data-cmd="cero" class="borde" disabled>Cero</button>
+      <button data-cmd="info" class="borde" disabled>Info</button>
+      <button data-cmd="ping" class="borde" disabled>Ping</button>
+      <button id="btnFlujo" class="borde" disabled>Apagar peso en vivo</button>
+    </div>
+    <div class="fila">
+      <div><label for="id">id</label><input id="id" class="corto" value="prod-1"></div>
+      <div><label for="espera">espera_ms</label><input id="espera" class="corto" type="number" value="8000"></div>
+      <div><label for="minimo">minimo_g</label><input id="minimo" class="corto" type="number" value="1"></div>
+    </div>
+    <label for="libre">Mensaje libre (JSON)</label>
+    <div class="fila"><input id="libre" class="ancho" value='{"cmd":"leer","id":123}' spellcheck="false"><button id="btnLibre" class="borde" disabled>Enviar</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <div class="fila" style="justify-content:space-between;margin-bottom:8px">
+      <label style="margin:0">Bitácora</label>
+      <span class="fila"><label style="margin:0;text-transform:none;letter-spacing:0"><input id="verPeso" type="checkbox"> mostrar cada "peso"</label>
+      <button id="btnLimpiar" class="borde">Limpiar</button></span>
+    </div>
+    <div id="bitacora"></div>
+  </div>
+  <footer>Desarrollado por <b>Tostatronic</b> — Ing. Jorge Alvarado · tostatronic.com</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let ws=null, flujo=true, ultimoMs=0;
+
+function anotar(texto,clase){
+  const b=$('bitacora'), d=document.createElement('div');
+  d.textContent=new Date().toLocaleTimeString()+'  '+texto;
+  if(clase)d.className=clase;
+  b.appendChild(d);
+  while(b.childNodes.length>400)b.removeChild(b.firstChild);
+  b.scrollTop=b.scrollHeight;
+}
+function botones(si){
+  document.querySelectorAll('button[data-cmd],#btnFlujo,#btnLibre').forEach(b=>b.disabled=!si);
+  $('btnConectar').textContent=si?'Desconectar':'Conectar';
+}
+function enviar(objeto){
+  const t=typeof objeto==='string'?objeto:JSON.stringify(objeto);
+  ws.send(t);anotar('→ '+t,'sale');
+}
+function conId(o){const i=$('id').value.trim();if(i)o.id=/^-?\d+$/.test(i)?parseInt(i,10):i;return o;}
+
+function conectar(){
+  if(ws){ws.close(1000);return;}
+  const ip=$('ip').value.trim();
+  if(!ip){$('conexion').textContent='Escribe la IP de la báscula.';return;}
+  try{localStorage.setItem('ipBascula',ip);}catch(x){}
+  const url='ws://'+ip+(ip.includes(':')?'':':81')+'/';
+  $('conexion').textContent='Conectando a '+url+' …';
+  try{ws=new WebSocket(url);}catch(x){$('conexion').textContent='No se pudo: '+x.message;ws=null;return;}
+  ws.onopen=()=>{$('conexion').textContent='Conectada a '+url;$('conexion').className='estado bien';botones(true);flujo=true;$('btnFlujo').textContent='Apagar peso en vivo';anotar('conectada','nota');};
+  ws.onmessage=e=>{
+    ultimoMs=Date.now();
+    let m;try{m=JSON.parse(e.data);}catch(x){anotar('← (no es JSON) '+e.data);return;}
+    if(m.tipo==='peso'||m.tipo==='estable'||m.tipo==='lectura'||m.tipo==='captura'){
+      if('g' in m){
+        $('g').textContent=m.estado==='ok'?m.g:'–';
+        $('estado').textContent=m.estado!=='ok'?m.estado:(m.estable?'● estable':'midiendo…')+(m.tara?' · tara '+m.tara+' g':'')+('piezas' in m?' · '+m.piezas+' piezas':'');
+        $('estado').className='estado'+(m.estado!=='ok'?' mal':m.estable?' bien':'');
+      }
+    }
+    if(m.tipo==='peso'){if($('verPeso').checked)anotar('← '+e.data,'peso0');}
+    else anotar('← '+e.data);
+  };
+  ws.onclose=e=>{
+    anotar('conexión cerrada (código '+e.code+')','nota');
+    $('conexion').textContent='Sin conectar (cerrada con código '+e.code+').';$('conexion').className='estado';
+    ws=null;botones(false);
+  };
+  ws.onerror=()=>anotar('error de conexión: revisa la IP y que la PC esté en la misma red','nota');
+}
+
+$('btnConectar').onclick=conectar;
+$('ip').onkeydown=e=>{if(e.key==='Enter'&&!ws)conectar();};
+document.querySelectorAll('button[data-cmd]').forEach(b=>b.onclick=()=>{
+  const o=conId({cmd:b.dataset.cmd});
+  if(o.cmd==='capturar'){
+    const e=parseInt($('espera').value,10), m=parseFloat($('minimo').value);
+    if(e>=0)o.espera_ms=e;
+    if(m>0)o.minimo_g=m;
+  }
+  enviar(o);
+});
+$('btnFlujo').onclick=()=>{
+  flujo=!flujo;enviar({cmd:'flujo',activo:flujo});
+  $('btnFlujo').textContent=flujo?'Apagar peso en vivo':'Encender peso en vivo';
+};
+$('btnLibre').onclick=()=>enviar($('libre').value);
+$('btnLimpiar').onclick=()=>$('bitacora').innerHTML='';
+setInterval(()=>{
+  if(ws&&ws.readyState===1&&flujo&&ultimoMs&&Date.now()-ultimoMs>3500){
+    $('conexion').textContent='Conectada, pero sin mensajes hace más de 3 s…';$('conexion').className='estado alerta';
+  }
+},1000);
+try{$('ip').value=localStorage.getItem('ipBascula')||'';}catch(x){}
+</script>
+</body>
+</html>
