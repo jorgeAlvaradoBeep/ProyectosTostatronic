@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 808" width="1000" height="808" role="img" aria-label="Conexión de un sensor ultrasónico HC-SR04 a una ESP32-C5 SuperMini (dibujo esquemático), con divisor de voltaje de 1 kΩ y 2 kΩ en la línea ECHO">
+<style>.w { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }</style>
+<rect width="1000" height="808" fill="#FBFBF9"/>
+<text x="24" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="16" font-weight="700" fill="#16191C" text-anchor="start">ESP32-C5 SuperMini + HC-SR04 — medidor de distancia</text>
+<text x="24" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#C5391F" text-anchor="start">Placa ESQUEMÁTICA: solo los pines que se usan, NO en su orden real</text>
+<rect x="90" y="230" width="190" height="244" rx="8" fill="#FFFFFF" stroke="#16191C" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="108" y="324" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">ESP32-C5</text>
+<text x="108" y="341" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#16191C" text-anchor="start">SuperMini</text>
+<text x="108" y="372" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">(esquema)</text>
+<text x="225.0" y="402.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="400" fill="#5C666E" text-anchor="middle">· · ·</text>
+<circle cx="264" cy="300" r="5.5" fill="#C5391F" stroke="#16191C" stroke-width="1"/>
+<text x="254" y="304" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#C5391F" text-anchor="end">5V</text>
+<circle cx="264" cy="328" r="5.5" fill="#2668BE" stroke="#16191C" stroke-width="1"/>
+<text x="254" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#2668BE" text-anchor="end">GPIO 4</text>
+<circle cx="264" cy="356" r="5.5" fill="#B85C0A" stroke="#16191C" stroke-width="1"/>
+<text x="254" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#B85C0A" text-anchor="end">GPIO 5</text>
+<circle cx="264" cy="440" r="5.5" fill="#1B1E21" stroke="#16191C" stroke-width="1"/>
+<text x="254" y="444" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#16191C" text-anchor="end">GND</text>
+<text x="770" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="13" font-weight="700" fill="#16191C" text-anchor="middle">HC-SR04 (de frente)</text>
+<rect x="620" y="104" width="300" height="158" rx="6" fill="#2F6DB0" stroke="#16191C" stroke-width="2"/>
+<circle cx="692" cy="178" r="52" fill="#D9DDE1" stroke="#16191C" stroke-width="2.0"/>
+<circle cx="692" cy="178" r="40.56" fill="#4A5258" stroke="#16191C" stroke-width="1.5"/>
+<path d="M 665.7 149.9 H 718.3 M 663.9 151.7 V 204.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 658.4 159.3 H 725.6 M 673.3 144.4 V 211.6" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 654.7 168.6 H 729.3 M 682.6 140.7 V 215.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 653.5 178.0 H 730.5 M 692.0 139.5 V 216.5" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 654.7 187.4 H 729.3 M 701.4 140.7 V 215.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 658.4 196.7 H 725.6 M 710.7 144.4 V 211.6" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 665.7 206.1 H 718.3 M 720.1 151.7 V 204.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<circle cx="692" cy="178" r="10.4" fill="#2B3135"/>
+<circle cx="848" cy="178" r="52" fill="#D9DDE1" stroke="#16191C" stroke-width="2.0"/>
+<circle cx="848" cy="178" r="40.56" fill="#4A5258" stroke="#16191C" stroke-width="1.5"/>
+<path d="M 821.7 149.9 H 874.3 M 819.9 151.7 V 204.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 814.4 159.3 H 881.6 M 829.3 144.4 V 211.6" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 810.7 168.6 H 885.3 M 838.6 140.7 V 215.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 809.5 178.0 H 886.5 M 848.0 139.5 V 216.5" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 810.7 187.4 H 885.3 M 857.4 140.7 V 215.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 814.4 196.7 H 881.6 M 866.7 144.4 V 211.6" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<path d="M 821.7 206.1 H 874.3 M 876.1 151.7 V 204.3" stroke="#6E777E" stroke-width="1.0" fill="none"/>
+<circle cx="848" cy="178" r="10.4" fill="#2B3135"/>
+<rect x="755" y="116" width="30" height="12" rx="6" fill="#D9DDE1" stroke="#16191C" stroke-width="1"/>
+<text x="632" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="start">T</text>
+<text x="908" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="end">R</text>
+<text x="695" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">VCC</text>
+<rect x="690" y="262" width="10" height="10" fill="#2B3135"/>
+<path d="M 695 272 V 290" stroke="#8A939B" stroke-width="3" fill="none"/>
+<text x="745" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Trig</text>
+<rect x="740" y="262" width="10" height="10" fill="#2B3135"/>
+<path d="M 745 272 V 290" stroke="#8A939B" stroke-width="3" fill="none"/>
+<text x="795" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">Echo</text>
+<rect x="790" y="262" width="10" height="10" fill="#2B3135"/>
+<path d="M 795 272 V 290" stroke="#8A939B" stroke-width="3" fill="none"/>
+<text x="845" y="252" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">GND</text>
+<rect x="840" y="262" width="10" height="10" fill="#2B3135"/>
+<path d="M 845 272 V 290" stroke="#8A939B" stroke-width="3" fill="none"/>
+<path class="w" stroke="#C5391F" d="M 264 300 H 695 V 290"/>
+<path class="w" stroke="#1B1E21" d="M 264 440 H 845"/>
+<path class="w" stroke="#1B1E21" d="M 845 290 V 440"/>
+<path class="w" stroke="#1B1E21" d="M 795 420 V 440"/>
+<path class="w" stroke="#2668BE" d="M 264 328 H 745 V 290"/>
+<path class="w" stroke="#B85C0A" d="M 795 290 V 302"/>
+<path class="w" stroke="#B85C0A" d="M 795 344 V 356"/>
+<path class="w" stroke="#B85C0A" d="M 795 356 V 374"/>
+<path class="w" stroke="#B85C0A" d="M 264 356 H 795"/>
+<circle cx="795" cy="440" r="5" fill="#1B1E21"/>
+<circle cx="795" cy="356" r="5.5" fill="#B85C0A"/>
+<rect x="788.0" y="302" width="14" height="42" rx="2" fill="#FFFFFF" stroke="#16191C" stroke-width="2"/>
+<rect x="788.0" y="374" width="14" height="46" rx="2" fill="#FFFFFF" stroke="#16191C" stroke-width="2"/>
+<text x="808" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="700" fill="#16191C" text-anchor="start">1 kΩ</text>
+<text x="808" y="402" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="700" fill="#16191C" text-anchor="start">2 kΩ</text>
+<text x="787" y="300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#B85C0A" text-anchor="end">5 V</text>
+<text x="785" y="372" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="10.5" font-weight="700" fill="#B85C0A" text-anchor="end">nodo</text>
+<text x="290" y="321" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#2668BE" text-anchor="start">GPIO 4 → TRIG (directo)</text>
+<text x="290" y="349" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#B85C0A" text-anchor="start">GPIO 5 ← ECHO (ya en 3.3 V)</text>
+<text x="290" y="293" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#C5391F" text-anchor="start">5V → VCC</text>
+<text x="290" y="433" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#1B1E21" text-anchor="start">GND (tierra común)</text>
+<circle cx="264" cy="300" r="3" fill="#C5391F"/>
+<circle cx="264" cy="440" r="3" fill="#1B1E21"/>
+<circle cx="264" cy="328" r="3" fill="#2668BE"/>
+<circle cx="264" cy="356" r="3" fill="#B85C0A"/>
+<text x="24" y="526" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="13" font-weight="700" fill="#16191C" text-anchor="start">Tabla de conexión</text>
+<rect x="24" y="534" width="470" height="130" rx="4" fill="#FFFFFF" stroke="#16191C" stroke-width="1.5"/>
+<rect x="24" y="534" width="470" height="26" rx="4" fill="#EEF0F1" stroke="#16191C" stroke-width="1.5"/>
+<text x="50" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#16191C" text-anchor="start">HC-SR04</text>
+<text x="140" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#16191C" text-anchor="start">C5 SuperMini</text>
+<text x="314" y="551" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#16191C" text-anchor="start">Nota</text>
+<path d="M 24 560 H 494" stroke="#C9CED3" stroke-width="1"/>
+<path d="M 33 573 H 43" stroke="#C5391F" stroke-width="5" stroke-linecap="round"/>
+<text x="50" y="577" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">VCC</text>
+<text x="140" y="577" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">5V</text>
+<text x="314" y="577" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">5 V del USB-C</text>
+<path d="M 24 586 H 494" stroke="#C9CED3" stroke-width="1"/>
+<path d="M 33 599 H 43" stroke="#1B1E21" stroke-width="5" stroke-linecap="round"/>
+<text x="50" y="603" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">GND</text>
+<text x="140" y="603" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">GND</text>
+<text x="314" y="603" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">tierra común</text>
+<path d="M 24 612 H 494" stroke="#C9CED3" stroke-width="1"/>
+<path d="M 33 625 H 43" stroke="#2668BE" stroke-width="5" stroke-linecap="round"/>
+<text x="50" y="629" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">Trig</text>
+<text x="140" y="629" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">GPIO 4</text>
+<text x="314" y="629" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">directo</text>
+<path d="M 24 638 H 494" stroke="#C9CED3" stroke-width="1"/>
+<path d="M 33 651 H 43" stroke="#B85C0A" stroke-width="5" stroke-linecap="round"/>
+<text x="50" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">Echo</text>
+<text x="140" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#16191C" text-anchor="start">GPIO 5</text>
+<text x="314" y="655" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">divisor 1k/2k</text>
+<rect x="676" y="534" width="300" height="130" rx="6" fill="#FFF6EC" stroke="#B85C0A" stroke-width="1.5"/>
+<text x="688" y="556" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="13" font-weight="700" fill="#B85C0A" text-anchor="start">¿Por qué el divisor?</text>
+<text x="688" y="578" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#16191C" text-anchor="start">Echo responde con 5 V y los</text>
+<text x="688" y="594" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#16191C" text-anchor="start">pines de esta placa son de 3.3 V.</text>
+<text x="688" y="618" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#16191C" text-anchor="start">5 V × 2k / (1k + 2k) = 3.3 V</text>
+<text x="688" y="642" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">TRIG va directo: el sensor</text>
+<text x="688" y="656" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">toma 3.3 V como un «1».</text>
+<rect x="24" y="688" width="952" height="50" rx="6" fill="#FFF3C4" stroke="#C9A227" stroke-width="1.5"/>
+<text x="40" y="709" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="700" fill="#16191C" text-anchor="start">Ojo — Guíate por la serigrafía de tu placa: el orden de los pines cambia según el fabricante.</text>
+<text x="40" y="726" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">Busca los rótulos 5V, GND y el número de GPIO impresos junto a cada pin.</text>
+<path d="M 24 768 H 976" stroke="#C9CED3" stroke-width="1"/>
+<text x="24" y="790" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="start">Desarrollado por Tostatronic — Ing. Jorge Alvarado</text>
+<text x="976" y="790" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#5C666E" text-anchor="end">Pines según config.h: TRIG = GPIO 4 · ECHO = GPIO 5</text>
+</svg>
