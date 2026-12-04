@@ -1,0 +1,90 @@
+{
+ "base_en_chasis_y": [
+  47.0,
+  110.8
+ ],
+ "separacion_con_portapilas": 1.9,
+ "libre_al_frente_mm": 47.0,
+ "alturas_sobre_el_chasis": {
+  "l298n_cara_de_abajo": 8.5,
+  "tope_para_el_modulo": 40.5,
+  "repisa_arriba": 44.5,
+  "placa_esp32_cara_de_abajo": 48.5
+ },
+ "alto_libre_para_el_l298n": 32.0,
+ "repisa_mm": [
+  71.0,
+  62.0,
+  4.0
+ ],
+ "columnas": [
+  [
+   -17.0,
+   -27.5
+  ],
+  [
+   17.0,
+   -27.5
+  ],
+  [
+   -20.5,
+   25.5
+  ],
+  [
+   20.5,
+   25.5
+  ]
+ ],
+ "postes_l298n": [
+  [
+   -18.8,
+   -19.5
+  ],
+  [
+   -18.8,
+   17.5
+  ],
+  [
+   18.8,
+   -19.5
+  ],
+  [
+   18.8,
+   17.5
+  ]
+ ],
+ "postes_esp32": [
+  [
+   -24.1,
+   -20.25
+  ],
+  [
+   28.2,
+   22.85
+  ],
+  [
+   29.4,
+   -25.85
+  ]
+ ],
+ "apoyo_esp32": [
+  -24.1,
+  7.75
+ ],
+ "torre_base": {
+  "caja_mm": [
+   52.0,
+   63.8,
+   40.5
+  ],
+  "gramos_pla_macizo": 24.0
+ },
+ "torre_repisa": {
+  "caja_mm": [
+   71.1,
+   62.0,
+   8.0
+  ],
+  "gramos_pla_macizo": 15.5
+ }
+}
