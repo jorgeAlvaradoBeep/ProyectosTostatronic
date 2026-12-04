@@ -46,6 +46,7 @@ Para elegir la correcta:
 | [ESP32_CAM_MOSFET_Gestos](ESP32_CAM_MOSFET_Gestos/) | Pulgar arriba / puño cerrado frente a la cámara: Python (MediaPipe) enciende un LED de 12 V con 74LS07 + IRFZ44N | ESP32-WROVER-CAM |
 | [Latido_Bebe](Latido_Bebe/) | El ultrasonido en una pantalla redonda GC9A01 con el sonido del corazón (MAX98357A + bocina), batería 18650 y página web para subir el video desde el celular; incluye carcasa 3D | ESP32-C3 Super Mini |
 | [Medidor_Distancia_HCSR04](Medidor_Distancia_HCSR04/) | Medidor de distancia con HC-SR04: portal cautivo para elegir el WiFi y distancia en vivo en el navegador por WebSocket (versión UNO por Monitor Serie) — serie «El que no enseña no vende» | ESP32 · C3/C5/C6 (DevKit y SuperMini) · UNO |
+| [Servo_SG90_WebSocket](Servo_SG90_WebSocket/) | Servo SG90 controlado desde el celular: página web servida por el ESP32 y WebSocket en tiempo real, sincronizado en varios celulares | ESP32 DevKit V1 |
 
 Cada carpeta tiene su propio README con conexiones, lista de materiales y
 explicación.
